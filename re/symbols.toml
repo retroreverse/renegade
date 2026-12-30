@@ -1,0 +1,3817 @@
+# Turbo Pascal routine symbol registry (offset & size within unit code segment)
+
+[[symbol]]
+unit = "WFCMENU"
+name = "wfcmdefine"
+offset = 0x0020
+size = 0x1B1
+level = "L2"
+signature = "procedure wfcmdefine;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "WFCMENU"
+name = "wfcmenus"
+offset = 0x1C6F
+size = 0xDD7
+level = "L2"
+signature = "procedure wfcmenus;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "LOGON"
+name = "getuser"
+offset = 0x22E7
+size = 0x11ED
+level = "L2"
+signature = "function getuser:boolean;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "NEWUSERS"
+name = "newuser"
+offset = 0x091B
+size = 0x24E
+level = "L2"
+stub_offset = 0x0020
+signature = "procedure newuser;"
+
+[[symbol]]
+unit = "NEWUSERS"
+name = "newuserinit"
+offset = 0x0B69
+size = 0x51
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure newuserinit;"
+
+[[symbol]]
+unit = "COMMON2"
+name = "ToggleWindow"
+offset = 0x0154
+size = 0xD7
+level = "L2"
+signature = "procedure ToggleWindow(ShowIt:boolean);"
+stub_offset = 0x43
+
+[[symbol]]
+unit = "COMMON2"
+name = "status_screen"
+offset = 0x0271
+size = 0xECC
+level = "L2"
+signature = "procedure status_screen(WhichScreen:byte; Message:astr; OneKey:boolean; var Answer:astr);"
+stub_offset = 0x34
+
+[[symbol]]
+unit = "COMMON2"
+name = "refresh_screen"
+offset = 0x113E
+size = 0x24
+level = "L2"
+signature = "procedure refresh_screen;"
+stub_offset = 0x39
+
+[[symbol]]
+unit = "COMMON2"
+name = "initport"
+offset = 0x119E
+size = 0xDF
+level = "L2"
+signature = "procedure initport;"
+stub_offset = 0x20
+
+[[symbol]]
+unit = "COMMON2"
+name = "skey1"
+offset = 0x1570
+size = 0xD44
+level = "L2"
+signature = "procedure skey1(var c:char);"
+stub_offset = 0x25
+
+[[symbol]]
+unit = "COMMON2"
+name = "update_screen"
+offset = 0x22C0
+size = 0x196
+level = "L2"
+signature = "procedure update_screen(LoggedOn:boolean);"
+stub_offset = 0x3E
+
+[[symbol]]
+unit = "COMMON2"
+name = "savegeneral"
+offset = 0x2463
+size = 0xC8
+level = "L2"
+signature = "procedure savegeneral(x:boolean);"
+stub_offset = 0x2A
+
+[[symbol]]
+unit = "COMMON2"
+name = "tleft"
+offset = 0x26AA
+size = 0x102C
+level = "L2"
+signature = "procedure tleft;"
+stub_offset = 0x2F
+
+[[symbol]]
+unit = "SYSCHAT"
+name = "reqchat"
+offset = 0x00D3
+size = 0x4D9
+level = "L2"
+stub_offset = 0x0020
+signature = "procedure reqchat(x:astr);"
+
+[[symbol]]
+unit = "SYSCHAT"
+name = "chatfile"
+offset = 0x05AC
+size = 0x3D3
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure chatfile(b:boolean);"
+
+[[symbol]]
+unit = "SYSCHAT"
+name = "chat"
+offset = 0x097F
+size = 0x575
+level = "L2"
+stub_offset = 0x002A
+signature = "procedure chat;"
+
+[[symbol]]
+unit = "EMAIL"
+name = "ssmail"
+offset = 0x0011
+size = 0x162
+level = "L2"
+signature = "procedure ssmail(var mstr:astr);"
+stub_offset = 0x20
+
+[[symbol]]
+unit = "EMAIL"
+name = "smail"
+offset = 0x0AE6
+size = 0x581
+level = "L2"
+signature = "procedure smail(massmail:boolean);"
+stub_offset = 0x25
+
+[[symbol]]
+unit = "EMAIL"
+name = "semail"
+offset = 0x11FA
+size = 0x6CF
+level = "L2"
+signature = "procedure semail(x:integer; replyheader:mheaderrec);"
+stub_offset = 0x2A
+
+[[symbol]]
+unit = "EMAIL"
+name = "autoreply"
+offset = 0x18C9
+size = 0x823
+level = "L2"
+signature = "procedure autoreply(replyheader:mheaderrec);"
+stub_offset = 0x2F
+
+[[symbol]]
+unit = "EMAIL"
+name = "readmail"
+offset = 0x20EC
+size = 0x134D
+level = "L2"
+signature = "procedure readmail;"
+stub_offset = 0x34
+
+[[symbol]]
+unit = "EMAIL"
+name = "mailr"
+offset = 0x3439
+size = 0x56D
+level = "L2"
+signature = "procedure mailr;"
+stub_offset = 0x39
+
+[[symbol]]
+unit = "EMAIL"
+name = "showemail"
+offset = 0x39A6
+size = 0x3B6
+level = "L2"
+signature = "procedure showemail;"
+stub_offset = 0x3E
+
+[[symbol]]
+unit = "MAIL0"
+name = "FromYou"
+offset = 0x0000
+size = 0xA4
+level = "L2"
+signature = "function FromYou(var MessageHeader:mheaderrec) : boolean;"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "MAIL0"
+name = "ToYou"
+offset = 0x00A4
+size = 0xF1
+level = "L2"
+signature = "function ToYou(var MessageHeader:mheaderrec) : boolean;"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "MAIL0"
+name = "updateboard"
+offset = 0x0195
+size = 0x115
+level = "L2"
+signature = "procedure updateboard;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MAIL0"
+name = "ToggleNewScan"
+offset = 0x02AA
+size = 0x110
+level = "L2"
+signature = "function ToggleNewScan:boolean;"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "MAIL0"
+name = "SaveLastRead"
+offset = 0x03BA
+size = 0x12C
+level = "L2"
+signature = "procedure SaveLastRead(LastReadDate:longint);"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "MAIL0"
+name = "loadheader"
+offset = 0x04E6
+size = 0xC1
+level = "L2"
+signature = "procedure loadheader(x:word; var mhead:mheaderrec);"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MAIL0"
+name = "saveheader"
+offset = 0x05A7
+size = 0xC1
+level = "L2"
+signature = "procedure saveheader(x:word; var mhead:mheaderrec);"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MAIL0"
+name = "initboard"
+offset = 0x0668
+size = 0x198
+level = "L2"
+signature = "procedure initboard(x:integer);"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MAIL0"
+name = "dumpquote"
+offset = 0x0800
+size = 0x76A
+level = "L2"
+signature = "procedure dumpquote(var mheader:mheaderrec);"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MAIL0"
+name = "extract"
+offset = 0x0F6A
+size = 0x3B8
+level = "L2"
+signature = "procedure extract(var x:longint);"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MAIL0"
+name = "headerline"
+offset = 0x1322
+size = 0xCDE
+level = "L2"
+signature = "function headerline(var mhead:mheaderrec; mnum,tnum:word; line:byte):string;"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "MAIL0"
+name = "readmsg"
+offset = 0x2000
+size = 0x78C
+level = "L2"
+signature = "procedure readmsg(anum,mnum,tnum:word);"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "FILE8"
+name = "send"
+offset = 0x0A07
+size = 0x951
+level = "L2"
+stub_offset = 0x0020
+signature = "procedure send(fn:astr; CDROM, checkratio:boolean; var dok,kabort:boolean; addbatch:boolean; var TransferTime:longint);"
+
+[[symbol]]
+unit = "FILE8"
+name = "receive"
+offset = 0x1358
+size = 0x345
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure receive(fn:astr; Path:astr; ResumeFile:boolean; var dok,kabort,addbatch:boolean; var TransferTime:longint);"
+
+[[symbol]]
+unit = "MULTNODE"
+name = "dump_node"
+offset = 0x014E
+size = 0xB0
+level = "L2"
+signature = "procedure dump_node;"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MULTNODE"
+name = "page_user"
+offset = 0x0227
+size = 0x89
+level = "L2"
+signature = "procedure page_user;"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MULTNODE"
+name = "check_status"
+offset = 0x02E2
+size = 0x1B7
+level = "L2"
+signature = "procedure check_status;"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MULTNODE"
+name = "multiline_Chat"
+offset = 0x212D
+size = 0x1C87
+level = "L2"
+signature = "procedure multiline_Chat;"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MULTNODE"
+name = "toggle_chat_avail"
+offset = 0x3DF4
+size = 0x70
+level = "L2"
+signature = "procedure toggle_chat_avail;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MULTNODE"
+name = "send_message"
+offset = 0x3EB8
+size = 0x2EA
+level = "L2"
+signature = "procedure send_message(b:astr);"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "MULTNODE"
+name = "list_nodes"
+offset = 0x4376
+size = 0x515
+level = "L2"
+signature = "procedure list_nodes;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "OFFLINE"
+name = "messagepointers"
+offset = 0x0080
+size = 0x199
+level = "L2"
+signature = "procedure messagepointers;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "OFFLINE"
+name = "downloadpacket"
+offset = 0x0AEC
+size = 0x1B81
+level = "L2"
+signature = "procedure downloadpacket;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "OFFLINE"
+name = "uploadpacket"
+offset = 0x2869
+size = 0xFAE
+level = "L2"
+signature = "procedure uploadpacket(Already:boolean);"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "TIMEBANK"
+name = "deposit"
+offset = 0x0167
+size = 0x4CE
+level = "L0"
+
+[[symbol]]
+unit = "TIMEBANK"
+name = "withdraw"
+offset = 0x0635
+size = 0x281
+level = "L0"
+
+[[symbol]]
+unit = "ARCHIVE2"
+name = "doarccommand"
+offset = 0x162A
+size = 0x1C04
+level = "L2"
+signature = "procedure doarccommand(cc:char);"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "ARCHIVE3"
+name = "rezipstuff"
+offset = 0x0B57
+size = 0x483
+level = "L2"
+stub_offset = 0x0020
+signature = "procedure rezipstuff;"
+
+[[symbol]]
+unit = "FILE5"
+name = "minidos"
+offset = 0x2294
+size = 0x6C7
+level = "L0"
+signature = "procedure minidos;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE5"
+name = "uploadall"
+offset = 0x295B
+size = 0xBF
+level = "L0"
+signature = "procedure uploadall;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MENUS4"
+name = "autovalidationcmd"
+offset = 0x0119
+size = 0x1AC
+level = "L0"
+signature = "procedure menus4_fn_0119;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MAIL5"
+name = "Post"
+offset = 0x015C
+size = 0x2010
+level = "L2"
+signature = "procedure Post(replyto:longint; var ttoi:fromtoinfo; private:boolean);"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MAIL5"
+name = "ReadMessages"
+offset = 0x216C
+size = 0x118
+level = "L2"
+signature = "procedure ReadMessages;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MAIL5"
+name = "firstnew"
+offset = 0x2284
+size = 0x6B7
+level = "L2"
+signature = "function firstnew:word;"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MAIL5"
+name = "ScanMessages"
+offset = 0x293B
+size = 0x31E
+level = "L2"
+signature = "procedure ScanMessages(mstr:astr);"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MAIL5"
+name = "ScanYours"
+offset = 0x2C59
+size = 0x5B6
+level = "L2"
+signature = "procedure ScanYours;"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MAIL5"
+name = "StartNewScan"
+offset = 0x320F
+size = 0xB5
+level = "L2"
+signature = "procedure StartNewScan(var mstr:astr);"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MAIL6"
+name = "editmessage"
+offset = 0x005A
+size = 0x38A
+level = "L2"
+stub_offset = 0x0020
+signature = "procedure editmessage(var i:longint);"
+
+[[symbol]]
+unit = "MAIL6"
+name = "movemsg"
+offset = 0x03E4
+size = 0x432
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure movemsg(x:word);"
+
+[[symbol]]
+unit = "MAIL6"
+name = "doshowpackbases"
+offset = 0x0816
+size = 0x1A0
+level = "L2"
+stub_offset = 0x002A
+signature = "procedure doshowpackbases;"
+
+[[symbol]]
+unit = "MAIL6"
+name = "packmessagebases"
+offset = 0x09B6
+size = 0x1CD
+level = "L2"
+stub_offset = 0x002F
+signature = "procedure packmessagebases;"
+
+[[symbol]]
+unit = "MAIL6"
+name = "chbds"
+offset = 0x0B83
+size = 0x336
+level = "L2"
+stub_offset = 0x0034
+signature = "procedure chbds;"
+
+[[symbol]]
+unit = "SYSOP11"
+name = "chuser"
+offset = 0x0037
+size = 0x2AB
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP11"
+name = "history"
+offset = 0x02E2
+size = 0x436
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP11"
+name = "showlogs"
+offset = 0x0718
+size = 0x1FB
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP10"
+name = "editvotes"
+offset = 0x16D1
+size = 0x422
+level = "L2"
+signature = "procedure editvotes;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP10"
+name = "confeditor"
+offset = 0x1C74
+size = 0x43D
+level = "L0"
+signature = "procedure confeditor;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "SYSOP9"
+name = "dlboardedit"
+offset = 0x2078
+size = 0x672
+level = "L2"
+signature = "procedure dlboardedit;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP8"
+name = "boardedit"
+offset = 0x301B
+size = 0x82E
+level = "L2"
+signature = "procedure boardedit;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP7"
+name = "menu_edit"
+offset = 0x27FD
+size = 0x172
+level = "L2"
+signature = "procedure menu_edit;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP7M"
+name = "memm"
+offset = 0x01AE
+size = 0x6B8
+level = "L0"
+signature = "procedure memm(scurmenu:astr; var menuchanged:boolean);"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP6"
+name = "eventedit"
+offset = 0x196B
+size = 0x4B2
+level = "L2"
+signature = "procedure eventedit;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2"
+name = "changestuff"
+offset = 0x0433
+size = 0x334
+level = "L0"
+signature = "procedure changestuff;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MAINT"
+name = "LogonMaint"
+offset = 0x0570
+size = 0xBA0
+level = "L2"
+signature = "procedure LogonMaint;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MAINT"
+name = "LogoffMaint"
+offset = 0x1159
+size = 0x27F
+level = "L2"
+signature = "procedure LogoffMaint;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MAINT"
+name = "DailyMaint"
+offset = 0x159B
+size = 0xC90
+level = "L2"
+signature = "procedure DailyMaint;"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MAINT"
+name = "UpdateGeneral"
+offset = 0x2237
+size = 0x14F
+level = "L2"
+signature = "procedure UpdateGeneral;"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "AUTOMSG"
+name = "readamsg"
+offset = 0x0048
+size = 0x378
+level = "L0"
+
+[[symbol]]
+unit = "AUTOMSG"
+name = "wamsg"
+offset = 0x03C0
+size = 0x2DD
+level = "L0"
+
+[[symbol]]
+unit = "AUTOMSG"
+name = "replyamsg"
+offset = 0x069D
+size = 0x103
+level = "L0"
+
+[[symbol]]
+unit = "VOTE"
+name = "unvotedtopics"
+offset = 0x00AA
+size = 0x1C4
+level = "L2"
+stub_offset = 0x0020
+signature = "function unvotedtopics:byte;"
+
+[[symbol]]
+unit = "VOTE"
+name = "listtopics"
+offset = 0x026E
+size = 0x194
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure listtopics(InEditor:boolean);"
+
+[[symbol]]
+unit = "VOTE"
+name = "voteall"
+offset = 0x0402
+size = 0x9C
+level = "L2"
+stub_offset = 0x002A
+signature = "procedure voteall;"
+
+[[symbol]]
+unit = "VOTE"
+name = "voteone"
+offset = 0x049E
+size = 0x73
+level = "L2"
+stub_offset = 0x002F
+signature = "procedure voteone(WhichOne:integer);"
+
+[[symbol]]
+unit = "VOTE"
+name = "results"
+offset = 0x0A1A
+size = 0xD7
+level = "L2"
+stub_offset = 0x0034
+signature = "procedure results(listvoters:boolean);"
+
+[[symbol]]
+unit = "VOTE"
+name = "trackuser"
+offset = 0x10F7
+size = 0x1B1
+level = "L2"
+stub_offset = 0x0039
+signature = "procedure trackuser;"
+
+[[symbol]]
+unit = "VOTE"
+name = "addtopic"
+offset = 0x12A8
+size = 0x30A
+level = "L2"
+stub_offset = 0x003E
+signature = "procedure addtopic;"
+
+[[symbol]]
+unit = "SYSOP2M"
+name = "pocreditconfig"
+offset = 0x018B
+size = 0x255
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP2L"
+name = "poarcconfig"
+offset = 0x064D
+size = 0xB18
+level = "L0"
+signature = "procedure poarcconfig;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2J"
+name = "postring"
+offset = 0x1AD2
+size = 0xD7
+level = "L2"
+signature = "procedure postring;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2I"
+name = "poqwk"
+offset = 0x0243
+size = 0x341
+level = "L0"
+signature = "procedure poqwk;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2H"
+name = "pofido"
+offset = 0x0456
+size = 0x869
+level = "L0"
+signature = "procedure pofido;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "NODELIST"
+name = "getnewaddr"
+offset = 0x0022
+size = 0x268
+level = "L2"
+signature = "function getnewaddr(s:astr; var zone,net,node,point:word):boolean;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "NODELIST"
+name = "netmail_attr"
+offset = 0x02E6
+size = 0x1A0
+level = "L2"
+signature = "function netmail_attr(netattribute:netattribs):string;"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "NODELIST"
+name = "CompName"
+offset = 0x0486
+size = 0x80
+level = "L2"
+signature = "function CompName(var ALine, Desire; L:Char):Integer;"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "NODELIST"
+name = "CompAddress"
+offset = 0x0506
+size = 0x98
+level = "L2"
+signature = "function CompAddress(var ALine, Desire; L:Char):Integer;"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "NODELIST"
+name = "GetNetAddress"
+offset = 0x10CC
+size = 0x8E6
+level = "L2"
+signature = "procedure GetNetAddress(var SysOpName:astr; var Zone,Net,Node,Point,Fee:word; GetFee:boolean);"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "NODELIST"
+name = "ChangeFlags"
+offset = 0x1A54
+size = 0x341
+level = "L2"
+signature = "procedure ChangeFlags(var msgheader:mheaderrec);"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "SYSOP2G"
+name = "ponewauto"
+offset = 0x103D
+size = 0x197
+level = "L0"
+signature = "procedure ponewauto;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2F"
+name = "pofilesconfig"
+offset = 0x0357
+size = 0x583
+level = "L0"
+signature = "procedure pofilesconfig;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2E"
+name = "poflagfunc"
+offset = 0x056D
+size = 0x9C1
+level = "L0"
+signature = "procedure poflagfunc;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2D"
+name = "pogenvar"
+offset = 0x080D
+size = 0x894
+level = "L0"
+signature = "procedure pogenvar;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2C"
+name = "poslsettings"
+offset = 0x02CF
+size = 0x617
+level = "L0"
+signature = "procedure poslsettings;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2B"
+name = "pomodem"
+offset = 0x0B13
+size = 0xCA0
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP2K"
+name = "pocolors"
+offset = 0x37DE
+size = 0x520
+level = "L2"
+signature = "procedure pocolors;"
+stub_offset = 0x20
+
+[[symbol]]
+unit = "BULLETIN"
+name = "bulletins"
+offset = 0x003C
+size = 0x23D
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure bulletins(par:astr);"
+
+[[symbol]]
+unit = "BULLETIN"
+name = "newfiles"
+offset = 0x0289
+size = 0x1EC
+level = "L2"
+stub_offset = 0x0020
+signature = "function newfiles(spec:astr; var whichones:astr):boolean;"
+
+[[symbol]]
+unit = "BULLETIN"
+name = "abbs"
+offset = 0x05E1
+size = 0x466
+level = "L2"
+stub_offset = 0x002A
+signature = "procedure abbs(fn:astr);"
+
+[[symbol]]
+unit = "BULLETIN"
+name = "ulist"
+offset = 0x0BBC
+size = 0x377
+level = "L2"
+stub_offset = 0x002F
+signature = "procedure ulist(x:astr);"
+
+[[symbol]]
+unit = "BULLETIN"
+name = "todayscallers"
+offset = 0x1170
+size = 0x2FF
+level = "L2"
+stub_offset = 0x0034
+signature = "procedure todayscallers(x:byte; cms:astr);"
+
+[[symbol]]
+unit = "MAIL7"
+name = "mbaselist"
+offset = 0x0129
+size = 0x2FC
+level = "L0"
+signature = "procedure mbaselist(ShowScan:boolean);"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MAIL7"
+name = "mbasechange"
+offset = 0x0425
+size = 0x2B5
+level = "L0"
+signature = "procedure mbasechange(var done:boolean; var mstr:astr);"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MAIL1"
+name = "anonymous"
+offset = 0x00C5
+size = 0x378
+level = "L2"
+signature = "procedure anonymous(offline:boolean; var mheader:mheaderrec);"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MAIL1"
+name = "InputMessage"
+offset = 0x51B5
+size = 0x628
+level = "L2"
+signature = "function InputMessage(pub,uti:boolean; ftit:astr; var mheader:mheaderrec; ReadInMsg:astr):boolean;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP2A"
+name = "pofile"
+offset = 0x0A88
+size = 0xAFF
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP1"
+name = "ee_help"
+offset = 0x0084
+size = 0x99
+level = "L2"
+signature = "procedure ee_help;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP1"
+name = "exproedit"
+offset = 0x1E6F
+size = 0x3DA
+level = "L2"
+signature = "procedure exproedit;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE1"
+name = "dlx"
+offset = 0x07F3
+size = 0x6A2
+level = "L2"
+signature = "procedure dlx(f1:ulfrec; rn:integer; addbatch:boolean);"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILE1"
+name = "idl"
+offset = 0x117C
+size = 0x1BF
+level = "L2"
+signature = "procedure idl(addbatch:boolean; s:astr);"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "FILE1"
+name = "dodescrs"
+offset = 0x13BD
+size = 0x1A5
+level = "L2"
+signature = "procedure dodescrs(var f:ulfrec; var v:verbrec; var tosysop:boolean);"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "FILE1"
+name = "DizExists"
+offset = 0x15B1
+size = 0xE1
+level = "L2"
+signature = "function DizExists(fn:astr):boolean;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE1"
+name = "getdiz"
+offset = 0x16C8
+size = 0x1CC
+level = "L2"
+signature = "procedure getdiz(var f:ulfrec; var v:verbrec);"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILE1"
+name = "writefv"
+offset = 0x1894
+size = 0xC9
+level = "L2"
+signature = "procedure writefv(rn:integer; f:ulfrec; v:verbrec);"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "FILE1"
+name = "doffstuff"
+offset = 0x195D
+size = 0x137
+level = "L2"
+signature = "procedure doffstuff(var f:ulfrec; fn:astr; var gotpts:integer);"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "FILE1"
+name = "arcstuff"
+offset = 0x1B9D
+size = 0x74B
+level = "L2"
+signature = "procedure arcstuff(var ok,convt:boolean; var blks:word; var convtime:longint; itest:boolean; fpath:astr; var fn,descr:astr);"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "FILE1"
+name = "searchfordups"
+offset = 0x25E3
+size = 0x454
+level = "L2"
+signature = "function searchfordups(completefn:astr):boolean;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE1"
+name = "iul"
+offset = 0x4134
+size = 0x1D3
+level = "L2"
+signature = "procedure iul;"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "FILE1"
+name = "fbaselist"
+offset = 0x442D
+size = 0x281
+level = "L2"
+signature = "procedure fbaselist(ShowScan:boolean);"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "FILE1"
+name = "unlisted_download"
+offset = 0x46E4
+size = 0x15C
+level = "L2"
+signature = "procedure unlisted_download(s:astr);"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "FILE1"
+name = "do_unlisted_download"
+offset = 0x4876
+size = 0x59
+level = "L2"
+signature = "procedure do_unlisted_download;"
+stub_offset = 0x005C
+
+[[symbol]]
+unit = "FILE1"
+name = "NewVPointer"
+offset = 0x48CF
+size = 0x6B
+level = "L2"
+signature = "function NewVPointer:longint;"
+stub_offset = 0x0061
+
+[[symbol]]
+unit = "FILE6"
+name = "GetProts"
+offset = 0x0220
+size = 0x144
+level = "L2"
+signature = "function GetProts(ul,dl,batch,resume:boolean):string;"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILE6"
+name = "showprots"
+offset = 0x0364
+size = 0x19C
+level = "L2"
+signature = "procedure showprots(ul,dl,batch,resume:boolean);"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE6"
+name = "findprot"
+offset = 0x0500
+size = 0xF45
+level = "L2"
+signature = "function findprot(c:char; ul,dl,batch,resume:boolean):integer;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE6"
+name = "batchdl"
+offset = 0x1445
+size = 0x1226
+level = "L2"
+signature = "procedure batchdl;"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILE6"
+name = "listbatchfiles"
+offset = 0x266B
+size = 0x408
+level = "L2"
+signature = "procedure listbatchfiles;"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "FILE6"
+name = "removebatchfiles"
+offset = 0x2A73
+size = 0x13E
+level = "L2"
+signature = "procedure removebatchfiles;"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "FILE6"
+name = "clearbatch"
+offset = 0x2BB1
+size = 0x6C
+level = "L2"
+signature = "procedure clearbatch;"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "FILE12"
+name = "listubatchfiles"
+offset = 0x0190
+size = 0x281
+level = "L2"
+signature = "procedure listubatchfiles;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE12"
+name = "removeubatchfiles"
+offset = 0x048D
+size = 0x11D
+level = "L2"
+signature = "procedure removeubatchfiles;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE12"
+name = "clearubatch"
+offset = 0x05D9
+size = 0x64
+level = "L2"
+signature = "procedure clearubatch;"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILE12"
+name = "batchul"
+offset = 0x125E
+size = 0xF51
+level = "L2"
+signature = "procedure batchul(bicleanup:boolean; TransferTime:longint);"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILE12"
+name = "batchinfo"
+offset = 0x2215
+size = 0x113
+level = "L2"
+signature = "procedure batchinfo;"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "arcdecomp"
+offset = 0x0029
+size = 0x121
+level = "L2"
+signature = "procedure arcdecomp(var ok:boolean; atype:byte; fn,fspec:astr);"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "arccomp"
+offset = 0x016B
+size = 0xFA
+level = "L2"
+signature = "procedure arccomp(var ok:boolean; atype:byte; fn,fspec:astr);"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "arccomment"
+offset = 0x0271
+size = 0x14A
+level = "L2"
+signature = "procedure arccomment(var ok:boolean; atype:byte; cnum:integer; fn:astr);"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "arcintegritytest"
+offset = 0x03C1
+size = 0xC1
+level = "L2"
+signature = "procedure arcintegritytest(var ok:boolean; atype:byte; fn:astr);"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "conva"
+offset = 0x04FB
+size = 0x270
+level = "L2"
+signature = "procedure conva(var ok:boolean; otype,ntype:byte; ofn,nfn:astr);"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "arctype"
+offset = 0x076B
+size = 0xFC
+level = "L2"
+signature = "function arctype(s:astr):byte;"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "listarctypes"
+offset = 0x08A3
+size = 0xA9
+level = "L2"
+signature = "procedure listarctypes;"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "invarc"
+offset = 0x096A
+size = 0x2D
+level = "L2"
+signature = "procedure invarc;"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "extracttotemp"
+offset = 0x0D81
+size = 0xA6F
+level = "L2"
+signature = "procedure extracttotemp;"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "ARCHIVE1"
+name = "userarchive"
+offset = 0x1A8F
+size = 0x97A
+level = "L2"
+signature = "procedure userarchive;"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "ARCVIEW"
+name = "lfi"
+offset = 0x1169
+size = 0x5A9
+level = "L2"
+signature = "procedure lfi(fn:astr);"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "ARCVIEW"
+name = "lfin"
+offset = 0x1712
+size = 0x9A
+level = "L2"
+signature = "procedure lfin(rn:integer);"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "ARCVIEW"
+name = "lfii"
+offset = 0x1837
+size = 0x250
+level = "L2"
+signature = "procedure lfii;"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILE11"
+name = "cansee"
+offset = 0x0383
+size = 0x293
+level = "L2"
+signature = "function cansee(f:ulfrec):boolean;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE11"
+name = "display_board_name"
+offset = 0x0616
+size = 0x583
+level = "L2"
+signature = "procedure display_board_name;"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE11"
+name = "display_file"
+offset = 0x0B99
+size = 0x66F
+level = "L2"
+signature = "procedure display_file(ts:astr; f:ulfrec; NormalPause:boolean);"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILE11"
+name = "search"
+offset = 0x1409
+size = 0x192
+level = "L2"
+signature = "procedure search;"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILE11"
+name = "listfiles"
+offset = 0x159B
+size = 0x3FB
+level = "L2"
+signature = "procedure listfiles(fn:astr);"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "FILE11"
+name = "searchd"
+offset = 0x1996
+size = 0x269
+level = "L2"
+signature = "procedure searchd;"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "FILE11"
+name = "gnfiles"
+offset = 0x1E9A
+size = 0xE4
+level = "L2"
+signature = "procedure gnfiles;"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "FILE11"
+name = "nf"
+offset = 0x1F7E
+size = 0x14E
+level = "L2"
+signature = "procedure nf(mstr:astr);"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "FILE11"
+name = "fbasechange"
+offset = 0x20CC
+size = 0x34B
+level = "L2"
+signature = "procedure fbasechange(var done:boolean; mstr:astr);"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "FILE11"
+name = "createtempdir"
+offset = 0x2417
+size = 0x1CE
+level = "L2"
+signature = "procedure createtempdir;"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "MENUS2"
+name = "readin"
+offset = 0x010F
+size = 0xA31
+level = "L2"
+signature = "procedure readin;"
+
+[[symbol]]
+unit = "MENUS2"
+name = "showcmds"
+offset = 0x0D2D
+size = 0x356
+level = "L2"
+signature = "procedure showcmds(listtype:integer);"
+
+[[symbol]]
+unit = "MENUS2"
+name = "oksecurity"
+offset = 0x1083
+size = 0x52
+level = "L2"
+signature = "function oksecurity(i:integer; var cmdnothid:boolean):boolean;"
+
+[[symbol]]
+unit = "MENUS2"
+name = "genericmenu"
+offset = 0x1BA3
+size = 0xD6
+level = "L2"
+signature = "procedure genericmenu(t:integer);"
+
+[[symbol]]
+unit = "MENUS2"
+name = "showthismenu"
+offset = 0x1C80
+size = 0x216
+level = "L2"
+signature = "procedure showthismenu;"
+
+[[symbol]]
+unit = "FILE10"
+name = "editfiles"
+offset = 0x2077
+size = 0x350
+level = "L0"
+
+[[symbol]]
+unit = "FILE10"
+name = "validatefiles"
+offset = 0x23C7
+size = 0x139
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP3"
+name = "restric_list"
+offset = 0x014D
+size = 0x49F
+level = "L2"
+signature = "procedure restric_list;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SYSOP3"
+name = "autoval"
+offset = 0x05EC
+size = 0x58
+level = "L2"
+signature = "procedure autoval(var u:userrec; un:integer);"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "SYSOP3"
+name = "showuserinfo"
+offset = 0x1A90
+size = 0x7D
+level = "L2"
+signature = "procedure showuserinfo(typ,usern:integer; user1:userrec);"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "SYSOP3"
+name = "uedit"
+offset = 0x5F77
+size = 0x144B
+level = "L2"
+signature = "procedure uedit(usern:integer);"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "CUSER"
+name = "cstuff"
+offset = 0x3308
+size = 0x72
+level = "L2"
+signature = "procedure cstuff(which,how:byte; var user:userrec);"
+stub_offset = 0x20
+
+[[symbol]]
+unit = "FILE9"
+name = "dir"
+offset = 0x03B4
+size = 0x3A0
+level = "L2"
+stub_offset = 0x0020
+signature = "procedure dir(cd:astr; x:astr; expanded:boolean);"
+
+[[symbol]]
+unit = "FILE9"
+name = "dirf"
+offset = 0x0754
+size = 0x6C
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure dirf(expanded:boolean);"
+
+[[symbol]]
+unit = "FILE9"
+name = "deleteff"
+offset = 0x07C0
+size = 0x299
+level = "L2"
+stub_offset = 0x002A
+signature = "procedure deleteff(rn:integer; killextended:boolean);"
+
+[[symbol]]
+unit = "FILE9"
+name = "setdirs"
+offset = 0x0A59
+size = 0x3E3
+level = "L2"
+stub_offset = 0x002F
+signature = "procedure setdirs;"
+
+[[symbol]]
+unit = "FILE9"
+name = "pointdate"
+offset = 0x0E3C
+size = 0x104
+level = "L2"
+stub_offset = 0x0034
+signature = "procedure pointdate;"
+
+[[symbol]]
+unit = "BOOT"
+name = "init"
+offset = 0x1F65
+size = 0x292
+level = "L0"
+signature = "procedure init;"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SCRIPT"
+name = "readq"
+offset = 0x039A
+size = 0xF47
+level = "L2"
+stub_offset = 0x0020
+signature = "procedure readq(filen:astr);"
+
+[[symbol]]
+unit = "SCRIPT"
+name = "readasw"
+offset = 0x1425
+size = 0x2AB
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure readasw(usern:integer; fn:astr);"
+
+[[symbol]]
+unit = "SCRIPT"
+name = "readasw1"
+offset = 0x174B
+size = 0x1F0
+level = "L2"
+stub_offset = 0x002A
+signature = "procedure readasw1(fn:astr);"
+
+[[symbol]]
+unit = "USER"
+name = "changeconf"
+offset = 0x02DA
+size = 0x204
+level = "L0"
+
+[[symbol]]
+unit = "USER"
+name = "finduserws"
+offset = 0x04DE
+size = 0x269
+level = "L2"
+signature = "procedure finduserws(var x:integer);"
+
+[[symbol]]
+unit = "USER"
+name = "changearflags"
+offset = 0x0747
+size = 0x1EF
+level = "L2"
+signature = "procedure changearflags(cms:astr);"
+
+[[symbol]]
+unit = "USER"
+name = "changeacflags"
+offset = 0x0936
+size = 0x168
+level = "L2"
+signature = "procedure changeacflags(cms:astr);"
+
+[[symbol]]
+unit = "USER"
+name = "finduser"
+offset = 0x0A9E
+size = 0x22B
+level = "L2"
+signature = "procedure finduser(var usernum:integer);"
+
+[[symbol]]
+unit = "USER"
+name = "InsertIndex"
+offset = 0x0CC9
+size = 0x294
+level = "L2"
+signature = "procedure InsertIndex(uname:astr;usernum:integer;IsReal,IsDeleted:boolean);"
+
+[[symbol]]
+unit = "DOORS"
+name = "dodoorfunc"
+offset = 0x247C
+size = 0x3E8
+level = "L2"
+signature = "procedure dodoorfunc(kind:char; cline:astr);"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "EXECBAT"
+name = "ExecWindow"
+offset = 0x0001
+size = 0x1E2
+level = "L0"
+
+[[symbol]]
+unit = "EXECBAT"
+name = "execbatch"
+offset = 0x01E3
+size = 0x30F
+level = "L0"
+
+[[symbol]]
+unit = "EXECBAT"
+name = "shel"
+offset = 0x04F2
+size = 0xA7
+level = "L0"
+
+[[symbol]]
+unit = "EXECBAT"
+name = "shel2"
+offset = 0x0599
+size = 0x56
+level = "L0"
+
+[[symbol]]
+unit = "EXECBAT"
+name = "NewInt21"
+offset = 0x05EF
+size = 0x144
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP4"
+name = "tedit1"
+offset = 0x000D
+size = 0x808
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP4"
+name = "tedit"
+offset = 0x0815
+size = 0xE54
+level = "L0"
+
+[[symbol]]
+unit = "FILE0"
+name = "align"
+offset = 0x000A
+size = 0x2EB
+level = "L2"
+stub_offset = 0x0025
+signature = "function align(fn:astr):astr;"
+
+[[symbol]]
+unit = "FILE0"
+name = "baddlpath"
+offset = 0x02F5
+size = 0x175
+level = "L2"
+stub_offset = 0x002A
+signature = "function baddlpath:boolean;"
+
+[[symbol]]
+unit = "FILE0"
+name = "badulpath"
+offset = 0x046A
+size = 0xDF
+level = "L2"
+stub_offset = 0x002F
+signature = "function badulpath:boolean;"
+
+[[symbol]]
+unit = "FILE0"
+name = "existdir"
+offset = 0x0549
+size = 0xA2
+level = "L2"
+stub_offset = 0x0034
+signature = "function existdir(fn:astr):boolean;"
+
+[[symbol]]
+unit = "FILE0"
+name = "initfileboard"
+offset = 0x05EB
+size = 0x415
+level = "L2"
+stub_offset = 0x0043
+signature = "procedure initfileboard;"
+
+[[symbol]]
+unit = "FILE0"
+name = "fileinfo"
+offset = 0x0A00
+size = 0x49A
+level = "L2"
+stub_offset = 0x003E
+signature = "procedure fileinfo(var f:ulfrec; editing:boolean);"
+
+[[symbol]]
+unit = "FILE0"
+name = "gfn"
+offset = 0x0F41
+size = 0x98
+level = "L2"
+stub_offset = 0x0048
+signature = "procedure gfn(var fn:astr);"
+
+[[symbol]]
+unit = "FILE0"
+name = "isgifdesc"
+offset = 0x0FD9
+size = 0x89
+level = "L2"
+stub_offset = 0x004D
+signature = "function isgifdesc(d:astr):boolean;"
+
+[[symbol]]
+unit = "FILE0"
+name = "isgifext"
+offset = 0x1062
+size = 0xBC
+level = "L2"
+stub_offset = 0x0052
+signature = "function isgifext(fn:astr):boolean;"
+
+[[symbol]]
+unit = "FILE0"
+name = "isul"
+offset = 0x111E
+size = 0xBC
+level = "L2"
+stub_offset = 0x0057
+signature = "function isul(s:astr):boolean;"
+
+[[symbol]]
+unit = "FILE0"
+name = "iswildcard"
+offset = 0x11DA
+size = 0x7A
+level = "L2"
+stub_offset = 0x005C
+signature = "function iswildcard(s:astr):boolean;"
+
+[[symbol]]
+unit = "FILE0"
+name = "ffirst"
+offset = 0x1254
+size = 0x4F
+level = "L2"
+stub_offset = 0x0039
+signature = "procedure ffirst(fn:astr);"
+
+[[symbol]]
+unit = "FILE0"
+name = "fnext"
+offset = 0x12A3
+size = 0x23
+level = "L2"
+stub_offset = 0x0061
+signature = "procedure fnext;"
+
+[[symbol]]
+unit = "FILE0"
+name = "lrecno"
+offset = 0x12C6
+size = 0xD5
+level = "L2"
+stub_offset = 0x006B
+signature = "procedure lrecno(fn:astr; var rn:integer);"
+
+[[symbol]]
+unit = "FILE0"
+name = "nrecno"
+offset = 0x139B
+size = 0xF8
+level = "L2"
+stub_offset = 0x0066
+signature = "procedure nrecno(fn:astr; var rn:integer);"
+
+[[symbol]]
+unit = "FILE0"
+name = "recno"
+offset = 0x1493
+size = 0x169
+level = "L2"
+stub_offset = 0x0070
+signature = "procedure recno(fn:astr; var rn:integer);"
+
+[[symbol]]
+unit = "FILE0"
+name = "verbfileinfo"
+offset = 0x15FC
+size = 0x279
+level = "L2"
+stub_offset = 0x0075
+signature = "procedure verbfileinfo(var pt:longint; editing:boolean);"
+
+[[symbol]]
+unit = "FILE0"
+name = "countdown"
+offset = 0x1875
+size = 0xE9
+level = "L2"
+stub_offset = 0x0020
+signature = "procedure countdown;"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputdefault"
+offset = 0x0004
+size = 0x1FB
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputformatted"
+offset = 0x01FF
+size = 0x164
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inu"
+offset = 0x0363
+size = 0x33
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "ini"
+offset = 0x0396
+size = 0x44
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputwn1"
+offset = 0x03DA
+size = 0xD5
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputwn"
+offset = 0x04AF
+size = 0x2A
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputwnwc"
+offset = 0x04D9
+size = 0x70
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputmain"
+offset = 0x05FA
+size = 0x56E
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputwc"
+offset = 0x0B68
+size = 0x25
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "input"
+offset = 0x0B8D
+size = 0x24
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputl"
+offset = 0x0BB1
+size = 0x25
+level = "L0"
+
+[[symbol]]
+unit = "COMMON3"
+name = "inputcaps"
+offset = 0x0BD6
+size = 0x23
+level = "L0"
+
+[[symbol]]
+unit = "COMMON1"
+name = "checkpw"
+offset = 0x0034
+size = 0xCA
+level = "L2"
+stub_offset = 0x0020
+signature = "function checkpw:boolean;"
+
+[[symbol]]
+unit = "COMMON1"
+name = "newcomptables"
+offset = 0x00FE
+size = 0x268
+level = "L2"
+stub_offset = 0x0025
+signature = "procedure newcomptables;"
+
+[[symbol]]
+unit = "COMMON1"
+name = "wait"
+offset = 0x0366
+size = 0x79
+level = "L2"
+stub_offset = 0x002A
+signature = "procedure wait(b:boolean);"
+
+[[symbol]]
+unit = "COMMON1"
+name = "inittrapfile"
+offset = 0x03DF
+size = 0x13A
+level = "L2"
+stub_offset = 0x002F
+signature = "procedure inittrapfile;"
+
+[[symbol]]
+unit = "COMMON1"
+name = "local_input1"
+offset = 0x0519
+size = 0x129
+level = "L2"
+stub_offset = 0x0034
+signature = "procedure local_input1(var i:string; ml:integer; tf:boolean);"
+
+[[symbol]]
+unit = "COMMON1"
+name = "sysopshell"
+offset = 0x0642
+size = 0x14F
+level = "L2"
+stub_offset = 0x0039
+signature = "procedure sysopshell;"
+
+[[symbol]]
+unit = "COMMON1"
+name = "redrawforansi"
+offset = 0x0791
+size = 0x64
+level = "L2"
+stub_offset = 0x003E
+signature = "procedure redrawforansi;"
+
+[[symbol]]
+unit = "MYIO"
+name = "cursoron"
+offset = 0x0000
+size = 0x1B
+level = "L0"
+
+[[symbol]]
+unit = "MYIO"
+name = "infield1"
+offset = 0x01B2
+size = 0x847
+level = "L0"
+
+[[symbol]]
+unit = "MYIO"
+name = "infield"
+offset = 0x0A19
+size = 0x20
+level = "L0"
+
+[[symbol]]
+unit = "MYIO"
+name = "box"
+offset = 0x0A39
+size = 0x3D6
+level = "L0"
+
+[[symbol]]
+unit = "MYIO"
+name = "savescreen"
+offset = 0x0E0F
+size = 0x5C
+level = "L0"
+
+[[symbol]]
+unit = "MYIO"
+name = "setwindow"
+offset = 0x0E6B
+size = 0x8D
+level = "L0"
+
+[[symbol]]
+unit = "MYIO"
+name = "removewindow"
+offset = 0x0EF8
+size = 0x54
+level = "L0"
+
+[[symbol]]
+unit = "MYIO"
+name = "update_logo"
+offset = 0x0F4C
+size = 0x72
+level = "L0"
+
+[[symbol]]
+unit = "RENEGADE"
+name = "renegade_entry"
+offset = 0x0778
+size = 0x834
+level = "L2"
+is_init = true
+
+[[symbol]]
+unit = "CRT"
+name = "crt_init"
+offset = 0x000D
+size = 0x613
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "IS286"
+name = "is286_init"
+offset = 0x004B
+size = 0x3B
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "SPAWNO"
+name = "init_SPAWNO"
+offset = 0x111C
+size = 0xA5
+level = "L0"
+signature = "procedure init_SPAWNO(swap_dirs: string; swap_types: integer; min_res: integer; res_stack: integer);"
+
+[[symbol]]
+unit = "SPAWNO"
+name = "SPAWN"
+offset = 0x11C1
+size = 0x4D
+level = "L0"
+signature = "function SPAWN(progname: string; arguments: string; envseg: integer): integer;"
+
+[[symbol]]
+unit = "TIMEFUNC"
+name = "PacktoDate"
+offset = 0x003A
+size = 0x197
+level = "L0"
+
+[[symbol]]
+unit = "TIMEFUNC"
+name = "DatetoPack"
+offset = 0x01D1
+size = 0x136
+level = "L0"
+
+[[symbol]]
+unit = "TIMEFUNC"
+name = "getdatetime"
+offset = 0x0307
+size = 0x55
+level = "L0"
+
+[[symbol]]
+unit = "TIMEFUNC"
+name = "getpackdatetime"
+offset = 0x035C
+size = 0x2E
+level = "L0"
+
+[[symbol]]
+unit = "TIMEFUNC"
+name = "getdayofweek"
+offset = 0x038A
+size = 0x34
+level = "L0"
+
+[[symbol]]
+unit = "TIMEFUNC"
+name = "pd2date"
+offset = 0x03C2
+size = 0x12E
+level = "L0"
+
+[[symbol]]
+unit = "TIMEFUNC"
+name = "date2pd"
+offset = 0x04F0
+size = 0xEE
+level = "L0"
+
+[[symbol]]
+unit = "TIMEFUNC"
+name = "pdt2dat"
+offset = 0x05EF
+size = 0x266
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "status_screen"
+offset = 0x006E
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "input"
+offset = 0x0211
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "kill"
+offset = 0x04A7
+size = 0x29
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "autovalidate"
+offset = 0x0EBF
+size = 0x26B
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "sysoplog"
+offset = 0x20E6
+size = 0x44
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "allcaps"
+offset = 0x242D
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "ExtractDriveNumber"
+offset = 0x2C69
+size = 0x53
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "prompt"
+offset = 0x2E7C
+size = 0x22
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "print"
+offset = 0x2EA1
+size = 0x26
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "nl"
+offset = 0x2ECA
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "prt"
+offset = 0x2ED8
+size = 0x1C
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "printf"
+offset = 0x4F32
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "FILE2"
+name = "copyfile"
+offset = 0x000C
+size = 0x24F
+level = "L0"
+
+[[symbol]]
+unit = "FILE2"
+name = "movefile"
+offset = 0x0260
+size = 0xEF
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "MaxUsers"
+offset = 0x63A7
+size = 0x51
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "loadurec"
+offset = 0x6200
+size = 0xA1
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "saveurec"
+offset = 0x62BA
+size = 0xE3
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "UserColor"
+offset = 0x2BD4
+size = 0x2D
+level = "L2"
+
+[[symbol]]
+unit = "SHORTMSG"
+name = "ssm"
+offset = 0x0020
+size = 0x105
+level = "L0"
+
+[[symbol]]
+unit = "SHORTMSG"
+name = "rsm"
+offset = 0x0145
+size = 0x1B9
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "mn"
+offset = 0x2E49
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "printacr"
+offset = 0x47AD
+size = 0xC1
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "cls"
+offset = 0x3A73
+size = 0x4B
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "onek"
+offset = 0x3DA0
+size = 0xA7
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "ini"
+offset = 0x00C6
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inu"
+offset = 0x00B5
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "SYSOP21"
+name = "getsecrange"
+offset = 0x019D
+size = 0x1A4
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "newcomptables"
+offset = 0x0011
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "changefileboard"
+offset = 0x1AF7
+size = 0xBD
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "fbaseac"
+offset = 0x1A6D
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "cstr"
+offset = 0x412B
+size = 0x23
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "wkey"
+offset = 0x3EE3
+size = 0x13B
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "pynq"
+offset = 0x3D7F
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "aonoff"
+offset = 0x3C1A
+size = 0x26
+level = "L2"
+
+[[symbol]]
+unit = "FILE13"
+name = "sort"
+offset = 0x02A4
+size = 0x1DB
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "exist"
+offset = 0x4AC0
+size = 0x52
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "cfbase"
+offset = 0x75D0
+size = 0xA1
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "loadfileboard"
+offset = 0x1357
+size = 0xFA
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "aacs"
+offset = 0x5F3E
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "FILE3"
+name = "recheck"
+offset = 0x0382
+size = 0x50
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "stripname"
+offset = 0x6EAC
+size = 0x82
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "mln"
+offset = 0x2CBE
+size = 0xD2
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "sqoutsp"
+offset = 0x2C03
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "FILE14"
+name = "getgifspecs"
+offset = 0x0010
+size = 0x19D
+level = "L0"
+
+[[symbol]]
+unit = "FILE14"
+name = "dogifspecs"
+offset = 0x01E2
+size = 0x198
+level = "L0"
+
+[[symbol]]
+unit = "FILE14"
+name = "addgifspecs"
+offset = 0x03CC
+size = 0x30D
+level = "L0"
+
+[[symbol]]
+unit = "EVENT"
+name = "sysopavailable"
+offset = 0x0000
+size = 0x1C4
+level = "L0"
+
+[[symbol]]
+unit = "EVENT"
+name = "checkpreeventtime"
+offset = 0x01C4
+size = 0xB0
+level = "L0"
+
+[[symbol]]
+unit = "EVENT"
+name = "checkeventtime"
+offset = 0x0274
+size = 0x127
+level = "L0"
+
+[[symbol]]
+unit = "EVENT"
+name = "checkevents"
+offset = 0x039B
+size = 0xF4
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "date"
+offset = 0x2294
+size = 0xB9
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "daynum"
+offset = 0x261E
+size = 0xEA
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "timer"
+offset = 0x1A34
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "intime"
+offset = 0x1D8C
+size = 0xD1
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "value"
+offset = 0x234D
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "MENUS3"
+name = "dochangemenu"
+offset = 0x0007
+size = 0x56D
+level = "L0"
+
+[[symbol]]
+unit = "MSGPACK"
+name = "packbase"
+offset = 0x006D
+size = 0x64C
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "savegeneral"
+offset = 0x0054
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "FileSysOp"
+offset = 0x19D1
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "mpl"
+offset = 0x2EFC
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "getkey"
+offset = 0x3607
+size = 0x461
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "outkey"
+offset = 0x3262
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "okansi"
+offset = 0x1CA7
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "okrip"
+offset = 0x1CBD
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "okavatar"
+offset = 0x1CD3
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "lcmds"
+offset = 0x183B
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "FormattedTime"
+offset = 0x7828
+size = 0x1F3
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "nsl"
+offset = 0x1CE9
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "CoSysOp"
+offset = 0x19F8
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "lennmci"
+offset = 0x112C
+size = 0x1E0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "pausescr"
+offset = 0x734A
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "caps"
+offset = 0x24AE
+size = 0xB9
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "searchuser"
+offset = 0x768A
+size = 0x14C
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "update_screen"
+offset = 0x0064
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "loadnode"
+offset = 0x5F7A
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "savenode"
+offset = 0x616A
+size = 0x7D
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "mrn"
+offset = 0x2D92
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "ctp"
+offset = 0x6FD5
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "FILE10"
+name = "creditfile"
+offset = 0x009E
+size = 0x7EC
+level = "L0"
+
+[[symbol]]
+unit = "FILE10"
+name = "editfile"
+offset = 0x088A
+size = 0x17ED
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "AdjustBalance"
+offset = 0x0436
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputl"
+offset = 0x0225
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputformatted"
+offset = 0x0127
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "afbase"
+offset = 0x7567
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "backspace"
+offset = 0x04D4
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "SerialOut"
+offset = 0x287B
+size = 0x97
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "onoff"
+offset = 0x3C48
+size = 0x33
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputwc"
+offset = 0x01FD
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputwn1"
+offset = 0x015A
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "SYSOP2A"
+name = "wantit"
+offset = 0x0025
+size = 0x35
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP2A"
+name = "phours"
+offset = 0x005A
+size = 0x1B0
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP2A"
+name = "gettimerange"
+offset = 0x020A
+size = 0x87E
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "Zeropad"
+offset = 0x212C
+size = 0x8F
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_deinstall"
+offset = 0x68A3
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "initport"
+offset = 0x0025
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputmain"
+offset = 0x01C7
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputpath"
+offset = 0x6C3F
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "SYSOP2B"
+name = "wantit"
+offset = 0x0025
+size = 0x3A
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP2B"
+name = "noch"
+offset = 0x005F
+size = 0xCC
+level = "L0"
+
+[[symbol]]
+unit = "SYSOP2B"
+name = "newmodemstring"
+offset = 0x012B
+size = 0x121
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputwn"
+offset = 0x0195
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "MYIO"
+name = "infielde"
+offset = 0x09F9
+size = 0x20
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "shelldos"
+offset = 0x0D09
+size = 0x1B6
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "syn"
+offset = 0x3C83
+size = 0x33
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputwnwc"
+offset = 0x01AE
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_flush_rx"
+offset = 0x6590
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "loadboard"
+offset = 0x14B4
+size = 0x154
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "ambase"
+offset = 0x745D
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "cmbase"
+offset = 0x74C6
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "changeboard"
+offset = 0x1BDB
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "scaninput"
+offset = 0x691A
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "mbaseac"
+offset = 0x1AA0
+size = 0x33
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "BackErase"
+offset = 0x9217
+size = 0xEA
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "setc"
+offset = 0x2B39
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "time"
+offset = 0x21C5
+size = 0xCD
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "star"
+offset = 0x6F39
+size = 0x9C
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "empty"
+offset = 0x3003
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inkey"
+offset = 0x3051
+size = 0x1BC
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_tx_empty"
+offset = 0x65DD
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "himsg"
+offset = 0x647D
+size = 0x5B
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "tacch"
+offset = 0x3B68
+size = 0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "acch"
+offset = 0x3C01
+size = 0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "FormatNumber"
+offset = 0x0329
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "Plural"
+offset = 0x77D8
+size = 0x2E
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "FunctionalMCI"
+offset = 0x7A29
+size = 0x507
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "update_node"
+offset = 0x5FF7
+size = 0xA6
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "purgedir"
+offset = 0x6D28
+size = 0x180
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "sl1"
+offset = 0x1F9B
+size = 0x147
+level = "L2"
+
+[[symbol]]
+unit = "ARCHIVE3"
+name = "cvtfiles"
+offset = 0x00F3
+size = 0xA64
+level = "L2"
+signature = "procedure cvtfiles(b:integer; fn:astr; var c_files,c_oldsiz,c_newsiz:longint);"
+
+[[symbol]]
+unit = "FILE8"
+name = "CheckFileRatio"
+offset = 0x0000
+size = 0x330
+level = "L2"
+signature = "function CheckFileRatio(q:longint):integer;"
+
+[[symbol]]
+unit = "FILE8"
+name = "batchadd"
+offset = 0x0330
+size = 0x36A
+level = "L2"
+signature = "procedure batchadd(fname:astr);"
+
+[[symbol]]
+unit = "FILE8"
+name = "addtologupdown"
+offset = 0x069A
+size = 0x36D
+level = "L2"
+signature = "procedure addtologupdown;"
+
+[[symbol]]
+unit = "COMMON"
+name = "CRC32"
+offset = 0x045D
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "dat"
+offset = 0x2718
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "MCI"
+offset = 0x7FAF
+size = 0x125B
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "yn"
+offset = 0x3CC7
+size = 0xB8
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "inittrapfile"
+offset = 0x001B
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "FILE0"
+name = "fit"
+offset = 0x0E9A
+size = 0xA1
+level = "L2"
+signature = "function fit(f1,f2:astr):boolean;"
+
+[[symbol]]
+unit = "SYSCHAT"
+name = "inli1"
+offset = 0x0EF4
+size = 0x340
+level = "L2"
+signature = "procedure inli1(var s:string);"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_tx"
+offset = 0x6725
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "skey1"
+offset = 0x0043
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "tleft"
+offset = 0x00AB
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "so"
+offset = 0x1A1F
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "printfile"
+offset = 0x4B3C
+size = 0x3D9
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "CheckHangup"
+offset = 0x1D64
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "ctim"
+offset = 0x4020
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "FILE9"
+name = "align2"
+offset = 0x0004
+size = 0x11D
+level = "L2"
+signature = "function align2(s:astr):astr;"
+
+[[symbol]]
+unit = "FILE9"
+name = "info"
+offset = 0x016D
+size = 0x1D8
+level = "L2"
+signature = "function info:astr;"
+
+[[symbol]]
+unit = "NEWUSERS"
+name = "p1"
+offset = 0x02E2
+size = 0x1DB
+level = "L2"
+signature = "procedure p1;"
+
+[[symbol]]
+unit = "NEWUSERS"
+name = "p2"
+offset = 0x0586
+size = 0x379
+level = "L2"
+signature = "procedure p2;"
+
+[[symbol]]
+unit = "VOTE"
+name = "gettopics"
+offset = 0x0000
+size = 0xAA
+level = "L2"
+signature = "procedure gettopics(InEditor:boolean);"
+
+[[symbol]]
+unit = "VOTE"
+name = "topicresults"
+offset = 0x064B
+size = 0x3A2
+level = "L2"
+signature = "procedure topicresults(TopicNumber:integer; u1:userrec; listvoters:boolean);"
+
+[[symbol]]
+unit = "VOTE"
+name = "govote"
+offset = 0x0BD4
+size = 0x50E
+level = "L2"
+signature = "procedure govote(TopicNumber:integer);"
+
+[[symbol]]
+unit = "MENUS"
+name = "readin2"
+offset = 0x002C
+size = 0x101
+level = "L2"
+signature = "Procedure readin2;"
+
+[[symbol]]
+unit = "MENUS"
+name = "domenuexec"
+offset = 0x1040
+size = 0x12C
+level = "L2"
+signature = "Procedure domenuexec(cmd:astr; var newmenucmd:astr);"
+
+[[symbol]]
+unit = "MENUS"
+name = "mainmenuhandle"
+offset = 0x0C11
+size = 0x320
+level = "L2"
+signature = "Procedure mainmenuhandle(var cmd:astr);"
+
+[[symbol]]
+unit = "MENUS"
+name = "fcmd"
+offset = 0x0F31
+size = 0xD5
+level = "L2"
+signature = "Procedure fcmd(cmd:astr; var i:integer; noc:integer; var cmdexists,cmdnothid:boolean);"
+
+[[symbol]]
+unit = "MENUS"
+name = "domenucommand"
+offset = 0x14DD
+size = 0xFA7
+level = "L2"
+signature = "Procedure domenucommand(var done:boolean; cmd:astr; var newmenucmd:astr);"
+
+[[symbol]]
+unit = "RENEGADE"
+name = "errorHandle"
+offset = 0x0198
+size = 0x409
+level = "L2"
+signature = "Procedure errorHandle;"
+
+[[symbol]]
+unit = "RENEGADE"
+name = "MenuExec"
+offset = 0x05A4
+size = 0xD5
+level = "L2"
+signature = "Procedure MenuExec;"
+
+[[symbol]]
+unit = "COMMON"
+name = "screendump"
+offset = 0x6ACA
+size = 0x16B
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_flush_tx"
+offset = 0x6617
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "dtr"
+offset = 0x68CD
+size = 0x40
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_carrier"
+offset = 0x6679
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "dophoneHangup"
+offset = 0x712B
+size = 0xF3
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "stripcolor"
+offset = 0x1E61
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "aacs1"
+offset = 0x5B18
+size = 0x0
+level = "L0"
+
+[[symbol]]
+unit = "COMMON"
+name = "centre"
+offset = 0x3E47
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "NEWUSERS"
+name = "showstuff"
+offset = 0x002E
+size = 0x10A
+level = "L2"
+nested_in = "p1"
+signature = "procedure showstuff;"
+
+[[symbol]]
+unit = "NEWUSERS"
+name = "doitall"
+offset = 0x0160
+size = 0x16A
+level = "L2"
+nested_in = "p1"
+signature = "procedure doitall;"
+
+[[symbol]]
+unit = "FILE9"
+name = "ti"
+offset = 0x0121
+size = 0x3C
+level = "L2"
+nested_in = "info"
+signature = "function ti(i:integer):astr;"
+
+[[symbol]]
+unit = "SCRIPT"
+name = "gotolabel"
+offset = 0x0002
+size = 0xBE
+level = "L2"
+nested_in = "readq"
+signature = "procedure gotolabel(got:astr);"
+
+[[symbol]]
+unit = "SCRIPT"
+name = "dumptofile"
+offset = 0x00D5
+size = 0x230
+level = "L2"
+nested_in = "readq"
+signature = "procedure dumptofile;"
+
+[[symbol]]
+unit = "SCRIPT"
+name = "exactmatch"
+offset = 0x12E8
+size = 0xB9
+level = "L2"
+nested_in = "readasw"
+signature = "procedure exactmatch;"
+
+[[symbol]]
+unit = "BULLETIN"
+name = "PadCallerField"
+offset = 0x0F35
+size = 0xA9
+level = "L2"
+nested_in = "todayscallers"
+signature = "function PadCallerField(s:astr; width:byte):string;"
+[[symbol]]
+unit = "COMMON"
+name = "checkpw"
+offset = 0x0000
+size = 0x0
+level = "L2"
+signature = "function checkpw:boolean;"
+
+[[symbol]]
+unit = "COMMON"
+name = "inputdefault"
+offset = 0x00D7
+size = 0x0
+level = "L2"
+signature = "procedure inputdefault(var s:string; v:string; l:integer; flags:str8; lf:boolean);"
+
+[[symbol]]
+unit = "COMMON"
+name = "substitute"
+offset = 0x0506
+size = 0xEB
+level = "L2"
+signature = "function substitute(src:string; const old,new:string):string;"
+
+[[symbol]]
+unit = "COMMON"
+name = "lcmds3"
+offset = 0x1611
+size = 0x221
+level = "L2"
+signature = "procedure lcmds3(len,c:byte; c1,c2,c3:astr);"
+
+[[symbol]]
+unit = "COMMON"
+name = "ageuser"
+offset = 0x23D7
+size = 0x0
+level = "L2"
+signature = "function ageuser(var birthdate:longint):integer;"
+
+[[symbol]]
+unit = "COMMON"
+name = "pfl"
+offset = 0x487F
+size = 0x0
+level = "L2"
+signature = "procedure pfl(fn:astr);"
+
+[[symbol]]
+unit = "COMMON"
+name = "maxnodes"
+offset = 0x6119
+size = 0x0
+level = "L2"
+signature = "function maxnodes:integer;"
+
+[[symbol]]
+unit = "COMMON"
+name = "maxsf"
+offset = 0x6402
+size = 0x76
+level = "L2"
+signature = "function maxsf:integer;"
+
+[[symbol]]
+unit = "COMMON"
+name = "dophoneoffhook"
+offset = 0x722D
+size = 0x116
+level = "L2"
+signature = "procedure dophoneoffhook(showit:boolean);"
+
+
+[[symbol]]
+unit = "COMMON"
+name = "usename"
+offset = 0x64EE
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "MsgSysOp"
+offset = 0x199D
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "redrawforansi"
+offset = 0x0039
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "AccountBalance"
+offset = 0x0415
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "pagelength"
+offset = 0x3430
+size = 0x3C
+level = "L2"
+
+[[symbol]]
+unit = "FILE6"
+name = "delbatch"
+offset = 0x0000
+size = 0xDE
+level = "L2"
+signature = "procedure delbatch(n:integer);"
+
+[[symbol]]
+unit = "FILE6"
+name = "okprot"
+offset = 0x00DE
+size = 0x142
+level = "L2"
+signature = "function okprot(prot:protrec; ul,dl,batch,resume:boolean):boolean;"
+
+[[symbol]]
+unit = "FILE11"
+name = "searchb"
+offset = 0x1208
+size = 0x201
+level = "L2"
+signature = "function searchb(b:integer; fn:astr):boolean;"
+
+[[symbol]]
+unit = "FILE11"
+name = "newfiles"
+offset = 0x1BFF
+size = 0x29B
+level = "L2"
+signature = "procedure newfiles(b:integer);"
+
+[[symbol]]
+unit = "COMMON"
+name = "sysopshell"
+offset = 0x002F
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "outmodemstring"
+offset = 0x706C
+size = 0xAB
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "cinkey"
+offset = 0x7047
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "WriteWFC"
+offset = 0x03A3
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "WFCMENU"
+name = "GetConnection"
+offset = 0x03FC
+size = 0x3E0
+level = "L2"
+signature = "procedure GetConnection;"
+
+[[symbol]]
+unit = "WFCMENU"
+name = "WFCDraw"
+offset = 0x07FD
+size = 0x9B3
+level = "L2"
+signature = "procedure WFCDraw;"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_rx_empty"
+offset = 0x66EB
+size = 0x0
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_set_speed"
+offset = 0x677F
+size = 0x0
+level = "L2"
+[[symbol]]
+unit = "COMMON"
+name = "inputcaps"
+offset = 0x0239
+size = 0x14
+level = "L2"
+signature = "procedure inputcaps(var s:string; ml:integer);"
+
+[[symbol]]
+unit = "COMMON"
+name = "okvt100"
+offset = 0x1C91
+size = 0x0
+level = "L2"
+signature = "function okvt100:boolean;"
+
+[[symbol]]
+unit = "COMMON"
+name = "printmain"
+offset = 0x416E
+size = 0x63C
+level = "L2"
+signature = "procedure printmain(const ss:string);"
+
+[[symbol]]
+unit = "COMMON"
+name = "decode"
+offset = 0x51D8
+size = 0xBA
+level = "L2"
+signature = "function decode(const x:astr; check:byte):string;"
+
+[[symbol]]
+unit = "COMMON"
+name = "verline"
+offset = 0x5314
+size = 0x56
+level = "L2"
+signature = "function verline(i:integer):string;"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_purge_tx"
+offset = 0x6656
+size = 0x0
+level = "L2"
+signature = "procedure com_purge_tx;"
+
+[[symbol]]
+unit = "COMMON"
+name = "com_rx"
+offset = 0x6694
+size = 0x0
+level = "L2"
+signature = "function com_rx:char;"
+
+[[symbol]]
+unit = "COMMON"
+name = "onnode"
+offset = 0x6CC9
+size = 0x54
+level = "L2"
+signature = "function onnode(x:word):byte;"
+
+[[symbol]]
+unit = "COMMON"
+name = "UpdateCRC32"
+offset = 0x9701
+size = 0x38
+level = "L2"
+signature = "function UpdateCRC32(CRC:longint; var buffer; Len:word):longint;"
+
+
+[[symbol]]
+unit = "MAIL1"
+name = "InputLine"
+offset = 0x5857
+size = 0x64E
+level = "L2"
+signature = "procedure InputLine(var i:astr);"
+
+[[symbol]]
+unit = "COMMON"
+name = "maxchatrec"
+offset = 0x60A6
+size = 0x66
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "chinkey"
+offset = 0x024D
+size = 0xDA
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "dosansi"
+offset = 0x05F1
+size = 0x702
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "swac"
+offset = 0x3ABE
+size = 0xAA
+level = "L2"
+
+[[symbol]]
+unit = "COMMON"
+name = "TeleConfCheck"
+offset = 0x3478
+size = 0x14D
+level = "L2"

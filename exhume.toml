@@ -1,0 +1,30 @@
+[project]
+name = "renegade94"
+root = "."
+src = "src"
+matched = "matched.txt"
+build = "build"
+
+[binary]
+exe = "original/RENEGADE.EXE"
+ovr = "original/RENEGADE.OVR"
+dgroup_para = 0x1248
+
+[toolchain]
+profile = "turbo-pascal"
+home = "<toolchains>/tp700"
+dos = "emu2"
+opts = "/B /GS /GP /$G+ /$I-"
+
+[pascal]
+program = "RENEGADE"
+globals_unit = "COMMON"
+units_file = "re/units.toml"
+symbols_file = "re/symbols.toml"
+dseg_file = "re/dseg.toml"
+rtl_units = ["SYSTEM", "CRT", "DOS", "OVERLAY", "PRINTER"]
+data_pad = 64
+code_pad_procs = 1
+
+[pascal.gate]
+exact_rebuild = true

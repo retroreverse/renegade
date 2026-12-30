@@ -1,0 +1,2893 @@
+# Renegade 05-11-96 DGROUP map.
+# Record sizes (05-11):
+#   ulfrec        146 B  (date:string[8]; Y2K 148)  -- proven by FILE13 sortdir frame
+#   smr           163 B  -- SHORTMSG match
+#   userrec       512 B  sflags 1 byte => fields after it are -1 vs Y2K (vote 0x16F, sl 0x1CF)  -- ref census, inferred
+#   validationrec  55 B  (0x37; newsl at +0x1A; validation['A'] ~ DS:4FD9)  -- inferred, unverified
+#   generalrec    base DS:3462 (EVENT: lowtime/hitime = general+0x1C6); paths string[40]; size unknown
+# COMMON typed consts and var block follow Y2K declaration order, minus dktoday/uktoday.
+
+# Turbo Pascal DGROUP global variable registry
+
+[[global]]
+offset = 0xBA74
+name = "Input"
+type = "Text"
+size = 256
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBB74
+name = "Output"
+type = "Text"
+size = 256
+unit = "SYSTEM"
+comment = "TP 7.0 System uninitialized var block; anchored by Output (IS286 init WriteLn)."
+
+[[global]]
+offset = 0xBC74
+name = "SaveInt00"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC78
+name = "SaveInt02"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC7C
+name = "SaveInt1B"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC80
+name = "SaveInt21"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC84
+name = "SaveInt23"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC88
+name = "SaveInt24"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC8C
+name = "SaveInt34"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC90
+name = "SaveInt35"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC94
+name = "SaveInt36"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC98
+name = "SaveInt37"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBC9C
+name = "SaveInt38"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBCA0
+name = "SaveInt39"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBCA4
+name = "SaveInt3A"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBCA8
+name = "SaveInt3B"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBCAC
+name = "SaveInt3C"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBCB0
+name = "SaveInt3D"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBCB4
+name = "SaveInt3E"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBCB8
+name = "SaveInt3F"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+
+[[global]]
+offset = 0xBCBC
+name = "SaveInt75"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "TP 7.0 System var block, fixed offset relative to Output."
+[[global]]
+offset = 0x7DBC
+name = "spawno_error"
+type = "Integer"
+size = 2
+unit = "SPAWNO"
+comment = "SPAWNO v4.10 error code; SPAWNTP.OBJ private DATA (0x2D4 B) follows at DS:7DBE."
+
+[[global]]
+offset = 0x1058
+name = "SecondsPerYear"
+type = "array[False..True] of LongInt"
+size = 8
+unit = "TIMEFUNC"
+comment = "Typed const (initialized DATA)."
+
+[[global]]
+offset = 0x1060
+name = "SecondsPerMonth"
+type = "array[1..12] of LongInt"
+size = 48
+unit = "TIMEFUNC"
+comment = "Typed const; february() patches [2]."
+
+[[global]]
+offset = 0x1090
+name = "DayString"
+type = "array[0..6] of string[9]"
+size = 70
+unit = "TIMEFUNC"
+comment = "Typed const."
+
+[[global]]
+offset = 0x10D6
+name = "MonthString"
+type = "array[1..12] of string[9]"
+size = 120
+unit = "TIMEFUNC"
+comment = "Typed const."
+
+[[global]]
+offset = 0x3060
+name = "Lasterror"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "FILE2.copyfile: Lasterror := IOResult."
+
+[[global]]
+offset = 0x1FF0
+name = "smf"
+type = "file of smr"
+size = 128
+unit = "COMMON"
+comment = "SHORTMSG.DAT; reset/seek/write in SHORTMSG.ssm/rsm."
+
+[[global]]
+offset = 0x6A04
+name = "thisuser"
+type = "userrec"
+size = 512
+unit = "COMMON"
+comment = "Pushed as var arg to autovalidate/saveurec; flags at +0x167, sl at +0x1CF."
+
+[[global]]
+offset = 0x79B6
+name = "usernum"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "saveurec(thisuser,usernum) in SHORTMSG.rsm."
+
+[[global]]
+offset = 0x0765
+name = "Hangup"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed const (DATA); until ... or hangup."
+
+[[global]]
+offset = 0x0767
+name = "nofile"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed const (DATA); MENUS4 after printf."
+
+[[global]]
+offset = 0x0795
+name = "smread"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed const (DATA); set TRUE in SHORTMSG.rsm."
+
+[[global]]
+offset = 0x738F
+name = "Abort"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Global abort flag (var); cleared in SYSOP21.showsecrange."
+
+[[global]]
+offset = 0x7390
+name = "Next"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Global next flag (var)."
+
+[[global]]
+offset = 0x0770
+name = "badini"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed const (DATA); set by ini/inu."
+
+[[global]]
+offset = 0x1E70
+name = "DirFile"
+type = "file of ulfrec"
+size = 128
+unit = "COMMON"
+comment = "*.DIR file; FILE13/FILE3."
+
+[[global]]
+offset = 0x6E32
+name = "memuboard"
+type = "ulrec"
+size = 237
+unit = "COMMON"
+comment = "File base in memory; name at +0. tempuboard follows (A+ padded to 238)."
+
+[[global]]
+offset = 0x7010
+name = "MaxFBases"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Var order memuboard,tempuboard,readuboard(700E),MaxFBases,fileboard as Y2K."
+
+[[global]]
+offset = 0x7012
+name = "fileboard"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Current file base."
+
+[[global]]
+offset = 0x738C
+name = "confsystem"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Var order confsystem,blankmenunow,Invisible,Abort,Next = 738C..7390 as Y2K."
+
+[[global]]
+offset = 0x0758
+name = "TempPause"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed const (DATA); Y2K const order anchored TempPause..smread."
+
+[[global]]
+offset = 0x078B
+name = "sortfilesonly"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed const (DATA)."
+
+[[global]]
+offset = 0x80F8
+name = "totfils"
+type = "LongInt"
+size = 4
+unit = "FILE13"
+comment = "FILE13 unit var."
+
+[[global]]
+offset = 0x80FC
+name = "totbases"
+type = "LongInt"
+size = 4
+unit = "FILE13"
+comment = "FILE13 unit var."
+
+[[global]]
+offset = 0x8100
+name = "pl"
+type = "Integer"
+size = 2
+unit = "FILE13"
+comment = "FILE13 unit var."
+
+[[global]]
+offset = 0x6C34
+name = "numevents"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "COMMON global (from EVENT refs)."
+
+[[global]]
+offset = 0x6C08
+name = "events"
+type = "array of ^eventrec"
+size = 4
+unit = "COMMON"
+comment = "COMMON global (from EVENT refs)."
+
+[[global]]
+offset = 0x07A4
+name = "node"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "COMMON global (from EVENT refs)."
+
+[[global]]
+offset = 0x0780
+name = "inwfcmenu"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "COMMON global (from EVENT refs)."
+
+[[global]]
+offset = 0x0797
+name = "useron"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "COMMON global (from EVENT refs)."
+
+[[global]]
+offset = 0x3462
+name = "general"
+type = "generalrec"
+size = 0
+unit = "COMMON"
+comment = "COMMON global. Base confirmed by EVENT (lowtime/hitime at general+0x1C6 = DS:3628). 1996 generalrec layout differs from Y2K after the paths (string[40]); size unknown."
+
+[[global]]
+offset = 0x79C0
+name = "menustack"
+type = "array[1..8] of string[12]"
+size = 104
+unit = "COMMON"
+comment = "COMMON global (from MENUS3 refs)."
+
+[[global]]
+offset = 0x7A28
+name = "menustackptr"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "COMMON global (from MENUS3 refs)."
+
+[[global]]
+offset = 0x7A2A
+name = "curmenu"
+type = "astr"
+size = 161
+unit = "COMMON"
+comment = "COMMON global (from MENUS3 refs)."
+
+[[global]]
+offset = 0x078C
+name = "newmenutoload"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "COMMON global (from MENUS3 refs)."
+
+[[global]]
+offset = 0x79B0
+name = "lil"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x79B2
+name = "mread"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "MAINT.LogonMaint clears this counter and LogoffMaint logs its value."
+
+[[global]]
+offset = 0x79B8
+name = "chelplevel"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x79B9
+name = "curco"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x79BA
+name = "ExiterrorLevel"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x79BB
+name = "tshuttlelogon"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x79BC
+name = "tfileprompt"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x79BD
+name = "treadprompt"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x79BE
+name = "currentconf"
+type = "Char"
+size = 1
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x79BF
+name = "first_time"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "COMMON global directly written by MAIL6.doshowpackbases."
+
+[[global]]
+offset = 0x77A2
+name = "ll"
+type = "astr"
+size = 161
+unit = "COMMON"
+comment = "Y2K var order; buf..ll at stub+0x1764 (Abort/Next consistent)"
+
+[[global]]
+offset = 0x96FA
+name = "topheap"
+type = "^byte"
+size = 4
+unit = "SYSOP4"
+comment = "SYSOP4 unit var; mark(topheap) in tedit"
+
+[[global]]
+offset = 0x078F
+name = "printingfile"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const; anchors newmenutoload/smread delta 73A"
+
+[[global]]
+offset = 0x0E3A
+name = "MaxEver"
+type = "word"
+size = 2
+unit = "TIMEBANK"
+comment = "deposit typed const"
+
+[[global]]
+offset = 0x0E3C
+name = "MaxPerDay"
+type = "word"
+size = 2
+unit = "TIMEBANK"
+comment = "deposit typed const (Deposit:integer at 0E3E)"
+
+[[global]]
+offset = 0x7998
+name = "choptime"
+type = "longint"
+size = 4
+unit = "COMMON"
+comment = "withdraw; ll..choptime same delta"
+
+[[global]]
+offset = 0x079B
+name = "timewarn"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const; anchors useron/node delta 734"
+
+[[global]]
+offset = 0x5962
+name = "fstring"
+type = "fstringrec"
+size = 4165
+unit = "COMMON"
+comment = "automsgt +0x4C0 (5E22), autom 5E73, echoc 5AA6; general+0x2500"
+
+[[global]]
+offset = 0x7700
+name = "irt"
+type = "astr"
+size = 161
+unit = "COMMON"
+comment = "Y2K var order; irt+0xA2 = ll"
+
+[[global]]
+offset = 0x7128
+name = "lastauthor"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "replyamsg; fileboard delta 1768"
+
+[[global]]
+offset = 0x799C
+name = "extratime"
+type = "longint"
+size = 4
+unit = "COMMON"
+comment = "choptime+4"
+
+[[global]]
+offset = 0x79A4
+name = "freetime"
+type = "longint"
+size = 4
+unit = "COMMON"
+comment = "extratime+8 (credittime 79A0); utoday/dtoday absent"
+
+[[global]]
+offset = 0x1BD8
+name = "Speed"
+type = "longint"
+size = 4
+unit = "COMMON"
+comment = "COMMON var block delta 170C (smf..Lasterror)"
+
+[[global]]
+offset = 0x2BE6
+name = "noder"
+type = "noderec"
+size = 0
+unit = "COMMON"
+comment = "COMMON var block delta 170C"
+
+[[global]]
+offset = 0x0790
+name = "AllowContinue"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const after printingfile"
+
+[[global]]
+offset = 0x0782
+name = "lastcommandovr"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const"
+
+[[global]]
+offset = 0x077C
+name = "dyny"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const"
+
+[[global]]
+offset = 0x7CD8
+name = "lrn"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "newdate:string[8] precedes (2-digit year)"
+
+[[global]]
+offset = 0x700E
+name = "readuboard"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "memuboard/MaxFBases delta 176A"
+
+[[global]]
+offset = 0x2070
+name = "verbf"
+type = "file of verbrec"
+size = 128
+unit = "COMMON"
+comment = "COMMON var block delta 170C"
+
+[[global]]
+offset = 0x0762
+name = "mciallowed"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const"
+
+[[global]]
+offset = 0x0763
+name = "colorallowed"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const"
+
+[[global]]
+offset = 0x076C
+name = "wantout"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const"
+
+[[global]]
+offset = 0x7392
+name = "buf"
+type = "string[255]"
+size = 256
+unit = "COMMON"
+comment = "after Abort/Next (A+ aligned)"
+
+[[global]]
+offset = 0x7492
+name = "mlc"
+type = "string[255]"
+size = 256
+unit = "COMMON"
+comment = "buf+0x100"
+
+[[global]]
+offset = 0x0796
+name = "trapping"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const"
+
+[[global]]
+offset = 0x3262
+name = "trapfile"
+type = "text"
+size = 256
+unit = "COMMON"
+comment = "COMMON var block delta 170A (Lasterror..general)"
+
+[[global]]
+offset = 0x2CAC
+name = "liner"
+type = "linerec"
+size = 0
+unit = "COMMON"
+comment = "COMMON var block delta 170C"
+
+[[global]]
+offset = 0x077F
+name = "incom"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const"
+
+[[global]]
+offset = 0x0783
+name = "localioonly"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const"
+
+[[global]]
+offset = 0x9700
+name = "wind"
+type = "windowrec"
+size = 8001
+unit = "MYIO"
+comment = "MYIO unit var"
+
+[[global]]
+offset = 0xB642
+name = "ScreenSize"
+type = "Integer"
+size = 2
+unit = "MYIO"
+comment = "MYIO unit var"
+
+[[global]]
+offset = 0xB644
+name = "MaxDisplayRows"
+type = "Byte"
+size = 1
+unit = "MYIO"
+comment = "MYIO unit var"
+
+[[global]]
+offset = 0xB645
+name = "MaxDisplayCols"
+type = "Byte"
+size = 1
+unit = "MYIO"
+comment = "MYIO unit var"
+
+[[global]]
+offset = 0x114E
+name = "infield_seperators"
+type = "set of char"
+size = 32
+unit = "MYIO"
+comment = "MYIO typed const"
+
+[[global]]
+offset = 0x116E
+name = "infield_only_allow_on"
+type = "Boolean"
+size = 1
+unit = "MYIO"
+comment = "MYIO typed const"
+
+[[global]]
+offset = 0x116F
+name = "infield_arrow_exit"
+type = "Boolean"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0x1170
+name = "infield_arrow_exited"
+type = "Boolean"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0x1171
+name = "infield_arrow_exited_keep"
+type = "Boolean"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0x1172
+name = "infield_special_function_on"
+type = "Boolean"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0x1173
+name = "infield_arrow_exit_typedefs"
+type = "Boolean"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0x1174
+name = "infield_normal_exit_keydefs"
+type = "Boolean"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0x1175
+name = "infield_normal_exited"
+type = "Boolean"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0xB646
+name = "infield_out_fgrd"
+type = "Byte"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0xB647
+name = "infield_out_bkgd"
+type = "Byte"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0xB648
+name = "infield_inp_fgrd"
+type = "Byte"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0xB649
+name = "infield_inp_bkgd"
+type = "Byte"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0xB64A
+name = "infield_last_arrow"
+type = "Byte"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0xB64B
+name = "infield_last_normal"
+type = "Byte"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0xB64C
+name = "infield_only_allow"
+type = "string"
+size = 256
+unit = "MYIO"
+
+[[global]]
+offset = 0xB74C
+name = "infield_special_function_proc"
+type = "procedure"
+size = 4
+unit = "MYIO"
+
+[[global]]
+offset = 0xB750
+name = "infield_special_function_keys"
+type = "string"
+size = 256
+unit = "MYIO"
+
+[[global]]
+offset = 0xB850
+name = "infield_arrow_exit_types"
+type = "string"
+size = 256
+unit = "MYIO"
+
+[[global]]
+offset = 0xB950
+name = "infield_normal_exit_keys"
+type = "string"
+size = 256
+unit = "MYIO"
+
+[[global]]
+offset = 0xBA66
+name = "TextAttr"
+type = "Byte"
+size = 1
+unit = "CRT"
+comment = "CRT var; Input-0xE (TP7 CRT layout)"
+
+[[global]]
+offset = 0x96EA
+name = "sx"
+type = "Byte"
+size = 1
+unit = "EXECBAT"
+comment = "EXECBAT unit var"
+
+[[global]]
+offset = 0x96EB
+name = "sy"
+type = "Byte"
+size = 1
+unit = "EXECBAT"
+comment = "EXECBAT unit var"
+
+[[global]]
+offset = 0x96EC
+name = "savcurwind"
+type = "Integer"
+size = 2
+unit = "EXECBAT"
+comment = "EXECBAT unit var; impl vars CurInt21 96EE, WindPos 96F2, WindLo 96F4, WindHi 96F6, WindAttr 96F8 follow"
+
+[[global]]
+offset = 0xBA68
+name = "WindMin"
+type = "Word"
+size = 2
+unit = "CRT"
+comment = "CRT var"
+
+[[global]]
+offset = 0xBA6A
+name = "WindMax"
+type = "Word"
+size = 2
+unit = "CRT"
+comment = "CRT var"
+
+[[global]]
+offset = 0x0742
+name = "LastScreenSwap"
+type = "longint"
+size = 4
+unit = "COMMON"
+comment = "typed const; TempPause delta 73A"
+
+[[global]]
+offset = 0xBA62
+name = "DirectVideo"
+type = "Boolean"
+size = 1
+unit = "CRT"
+comment = "CRT var; TP7 order CheckBreak,CheckEOF,DirectVideo,CheckSnow,LastMode,TextAttr(BA66). SYSOP2E 'R' option"
+
+[[global]]
+offset = 0x7CC4
+name = "MenuCommand"
+type = "MenuCommandPointer"
+size = 4
+unit = "COMMON"
+comment = "SYSOP7M memm references MenuCommand. MENUS2 confirms menur ends immediately before it."
+
+[[global]]
+offset = 0x7CC8
+name = "noc"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "SYSOP7M memm: # of commands on menu (MenuCommand+4)"
+
+[[global]]
+offset = 0x0761
+name = "allowAbort"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "typed const; Y2K order menuAborted(0760), allowAbort, mciallowed(0762). MAIL7 mbaselist"
+
+[[global]]
+offset = 0x1C70
+name = "MBasesFile"
+type = "file of boardrec"
+size = 128
+unit = "COMMON"
+comment = "Speed(1BD8)+4 regs(20) uf(128) -> MBasesFile. MAIL7 mbaselist reset/close"
+
+[[global]]
+offset = 0x7016
+name = "memboard"
+type = "boardrec"
+size = 272
+unit = "COMMON"
+comment = "MAIL7: memboard.acs = +0x5B, mbstat = +0xC7; boardrec 05-11 = 0x110 B (readboard 7126, lastauthor 7128)"
+
+[[global]]
+offset = 0x7126
+name = "readboard"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Y2K order memboard, readboard, lastauthor(7128)"
+
+[[global]]
+offset = 0x712A
+name = "MaxMBases"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "MAIL7 mbaselist loop bound"
+
+[[global]]
+offset = 0x712C
+name = "board"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "MAIL7 oldboard:=board"
+
+[[global]]
+offset = 0x712E
+name = "NewScanMBase"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "MAIL7 mbaselist ShowScan"
+
+[[global]]
+offset = 0x0764
+name = "echo"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x077B
+name = "dosansion"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x078E
+name = "outcom"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x7134
+name = "ccboards"
+type = "array[0..255] of set of 0..7"
+size = 256
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x7234
+name = "ccuboards"
+type = "array[0..255] of set of 0..7"
+size = 256
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x20F0
+name = "msgtxtf"
+type = "File"
+size = 128
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x1F70
+name = "sf"
+type = "file of useridxrec"
+size = 128
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x22F0
+name = "confr"
+type = "confrec"
+size = 1674
+unit = "COMMON"
+comment = "USER.changeconf uses a biased base at DS:1370, corresponding to DS:22F0 minus 64 times 62."
+
+[[global]]
+offset = 0x0759
+name = "DirFileopen1"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x076E
+name = "badfpath"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x076F
+name = "badufpath"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x7CCE
+name = "newdate"
+type = "string[8]"
+size = 9
+unit = "COMMON"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0xBA5A
+name = "DosError"
+type = "Integer"
+size = 2
+unit = "DOS"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x1056
+name = "lastc"
+type = "Byte"
+size = 1
+unit = "COMMON1"
+comment = "Address resolved from matching instructions against the target binary."
+
+[[global]]
+offset = 0x1D70
+name = "FBasesFile"
+type = "file of ulrec"
+size = 128
+unit = "COMMON"
+comment = "File accessed by COMMON1.newcomptables."
+
+[[global]]
+offset = 0x0755
+name = "TimeLock"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0774
+name = "ch"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x8092
+name = "rezipcmd"
+type = "string[100]"
+size = 101
+unit = "ARCHIVE3"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7360
+name = "dirinfo"
+type = "SearchRec"
+size = 43
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x6C36
+name = "protocol"
+type = "protrec"
+size = 506
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x1CF0
+name = "xf"
+type = "file of protrec"
+size = 128
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7592
+name = "tempdir"
+type = "string[40]"
+size = 41
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x79AE
+name = "lastprot"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7CEC
+name = "numbatchfiles"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x075A
+name = "offlinemail"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0798
+name = "wasnewuser"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x2170
+name = "msghdrf"
+type = "file of mheaderrec"
+size = 128
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x1802
+name = "IEMSIRec"
+type = "IEMSIRecord"
+size = 148
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7CF0
+name = "rate"
+type = "Word"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7CE8
+name = "batchtime"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7CDA
+name = "lfn"
+type = "string[12]"
+size = 13
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0777
+name = "croff"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0778
+name = "ctrljoff"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x738B
+name = "Found"
+type = "Boolean"
+size = 1
+unit = "FILE0"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x79A8
+name = "chatt"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x75BC
+name = "chatr"
+type = "astr"
+size = 161
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0794
+name = "shutupchatcall"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0773
+name = "cfo"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x3362
+name = "cf"
+type = "Text"
+size = 256
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0775
+name = "chatcall"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x076D
+name = "wcolor"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x075F
+name = "InVisEdit"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x1EF0
+name = "ScnFile"
+type = "file of Boolean"
+size = 128
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7014
+name = "NewScanFBase"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0772
+name = "bnp"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x79B4
+name = "ptoday"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "MAIL5 public posts this call, between mread and usernum."
+
+[[global]]
+offset = 0x69D6
+name = "HistoryToday"
+type = "historyrec"
+size = 45
+unit = "COMMON"
+comment = "NEWUSERS increments the newusers word at +$17. The record is followed by one alignment byte before thisuser."
+
+[[global]]
+offset = 0x1A26
+name = "VotingFile"
+type = "file of votingr"
+size = 128
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x86B8
+name = "MaxTopics"
+type = "Byte"
+size = 1
+unit = "VOTE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x86B9
+name = "AvailableTopics"
+type = "array[1..25] of Byte"
+size = 25
+unit = "VOTE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x86D4
+name = "topic"
+type = "votingr"
+size = 3498
+unit = "VOTE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x1BF0
+name = "uf"
+type = "file of userrec"
+size = 128
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x1BA8
+name = "CallerIDNumber"
+type = "string[40]"
+size = 41
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x07A2
+name = "TodaynumUsers"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x071C
+name = "neworder"
+type = "array[0..17] of Integer"
+size = 36
+unit = "NEWUSERS"
+comment = "Indexed code uses DS:071C as the base. The first accessed word is at DS:071E."
+
+[[global]]
+offset = 0x11E2
+name = "ExitSave"
+type = "Pointer"
+size = 4
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x11E6
+name = "ExecFirst"
+type = "Boolean"
+size = 1
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x11E7
+name = "NewMenuCmd"
+type = "astr"
+size = 161
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x1329
+name = "i"
+type = "Integer"
+size = 2
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x132B
+name = "generalf"
+type = "file of generalrec"
+size = 128
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x13AB
+name = "f"
+type = "file of Byte"
+size = 128
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x142B
+name = "s"
+type = "astr"
+size = 161
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x14CC
+name = "t"
+type = "Text"
+size = 256
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x15CC
+name = "x"
+type = "Byte"
+size = 1
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0xBA63
+name = "CheckSnow"
+type = "Boolean"
+size = 1
+unit = "CRT"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x11B2
+name = "ExitProc"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x11B6
+name = "ExitCode"
+type = "Integer"
+size = 2
+unit = "SYSTEM"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x11B8
+name = "ErrorAddr"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x11D2
+name = "FileMode"
+type = "Byte"
+size = 1
+unit = "SYSTEM"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x117E
+name = "OvrFileMode"
+type = "Byte"
+size = 1
+unit = "OVERLAY"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x1176
+name = "OvrResult"
+type = "Integer"
+size = 2
+unit = "OVERLAY"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x079D
+name = "exiterrors"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x079E
+name = "exitnormal"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x079A
+name = "newechomail"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x077A
+name = "doneday"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0791
+name = "quitafterdone"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0784
+name = "makeqwkfor"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0786
+name = "upqwkfor"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x078A
+name = "packbasesonly"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x078D
+name = "OverlayLocation"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7844
+name = "start_dir"
+type = "astr"
+size = 161
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x3062
+name = "sysopf"
+type = "Text"
+size = 256
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x17D4
+name = "DatFilePath"
+type = "string[40]"
+size = 41
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x17FE
+name = "Interrupt14"
+type = "Pointer"
+size = 4
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x1BD2
+name = "ActualSpeed"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x17FD
+name = "GlobalMenuCommands"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7CEE
+name = "numubatchfiles"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x7DBA
+name = "hiubatchv"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0002
+name = "NeedToHangUp"
+type = "Boolean"
+size = 1
+unit = "RENEGADE"
+comment = "Address resolved against the original unit disassembly."
+
+[[global]]
+offset = 0x0E48
+name = "dayss"
+type = "string[7]"
+size = 8
+unit = "SYSOP6"
+
+[[global]]
+offset = 0x765E
+name = "cmdlist"
+type = "astr"
+size = 161
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x7ACC
+name = "menur"
+type = "menurec"
+size = 504
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x075E
+name = "displayingmenu"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x2270
+name = "conf"
+type = "file of confrec"
+size = 128
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x1BDC
+name = "regs"
+type = "Registers"
+size = 20
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x0741
+name = "Tasker"
+type = "Multitasker"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0xBA60
+name = "CheckBreak"
+type = "Boolean"
+size = 1
+unit = "CRT"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x076A
+name = "slogging"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x0793
+name = "readingmail"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x076B
+name = "sysopon"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x0771
+name = "beepend"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x1896
+name = "BatchDLQueue"
+type = "array[1..maxbatchfiles] of ^BatchDLQueueRecord"
+size = 200
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x195E
+name = "BatchULQueue"
+type = "array[1..maxbatchfiles] of ^BatchULQueueRecord"
+size = 200
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x9626
+name = "accum_csize"
+type = "LongInt"
+size = 4
+unit = "ARCVIEW"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x962A
+name = "accum_usize"
+type = "LongInt"
+size = 4
+unit = "ARCVIEW"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x962E
+name = "files"
+type = "Integer"
+size = 2
+unit = "ARCVIEW"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x9630
+name = "level"
+type = "Integer"
+size = 2
+unit = "ARCVIEW"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x9632
+name = "filetype"
+type = "Integer"
+size = 2
+unit = "ARCVIEW"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x9634
+name = "out"
+type = "outrec"
+size = 175
+unit = "ARCVIEW"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x96E3
+name = "aborted"
+type = "Boolean"
+size = 1
+unit = "ARCVIEW"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x0EDC
+name = "method"
+type = "array[0..21] of string[9]"
+size = 220
+unit = "ARCVIEW"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x0E50
+name = "UnWrk"
+type = "array[0..38] of Char"
+size = 39
+unit = "NODELIST"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x78E6
+name = "menukeys"
+type = "astr"
+size = 161
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x7CCC
+name = "mqarea"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x7CCB
+name = "fqarea"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x7CCD
+name = "vqarea"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x7CCA
+name = "rqarea"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x1BD6
+name = "Reliable"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x07A6
+name = "answerbaud"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x07AA
+name = "exteventtime"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x1054
+name = "anydone"
+type = "Boolean"
+size = 1
+unit = "BOOT"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x1AA6
+name = "LPT"
+type = "Text"
+size = 256
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x297A
+name = "nodef"
+type = "file of noderec"
+size = 128
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x1DF0
+name = "SchemeFile"
+type = "file of SchemeRec"
+size = 128
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x2AFE
+name = "Scheme"
+type = "SchemeRec"
+size = 231
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x3162
+name = "sysopf1"
+type = "Text"
+size = 256
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x69A8
+name = "HistoryYesterday"
+type = "historyrec"
+size = 45
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x07A0
+name = "TodayCallers"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x0781
+name = "lastcommandgood"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x0760
+name = "menuAborted"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x6C04
+name = "Msg_On"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x077E
+name = "hungup"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x798C
+name = "timeon"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x79AC
+name = "ftoday"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x79AA
+name = "etoday"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x738E
+name = "Invisible"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x79A0
+name = "credittime"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x077D
+name = "fastlogon"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Address confirmed by original code references."
+
+[[global]]
+offset = 0x0E40
+name = "ltype"
+type = "Integer"
+size = 2
+unit = "SYSOP9"
+
+[[global]]
+offset = 0x21F0
+name = "msgscnf"
+type = "file of scanrec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x7130
+name = "LastMsgRead"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x0792
+name = "reading_a_msg"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x86AE
+name = "TempLastRead"
+type = "LongInt"
+size = 4
+unit = "MAIL5"
+
+[[global]]
+offset = 0x86B6
+name = "y"
+type = "Integer"
+size = 2
+unit = "SYSOP7"
+
+[[global]]
+offset = 0x86B2
+name = "menuchanged"
+type = "Boolean"
+size = 1
+unit = "SYSOP7"
+
+[[global]]
+offset = 0x0E44
+name = "showcmdtype"
+type = "Integer"
+size = 2
+unit = "SYSOP7"
+
+[[global]]
+offset = 0x0E46
+name = "menudata"
+type = "Boolean"
+size = 1
+unit = "SYSOP7"
+
+[[global]]
+offset = 0x0799
+name = "write_msg"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x29FE
+name = "newfilesf"
+type = "Text"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x6F20
+name = "tempuboard"
+type = "ulrec"
+size = 237
+unit = "COMMON"
+
+[[global]]
+offset = 0x96E4
+name = "lines"
+type = "Byte"
+size = 1
+unit = "FILE11"
+
+[[global]]
+offset = 0x96E6
+name = "lasttop"
+type = "Integer"
+size = 2
+unit = "FILE11"
+
+[[global]]
+offset = 0x8104
+name = "xword"
+type = "array[1..9] of astr"
+size = 1449
+unit = "FILE5"
+comment = "Array element 1 is at DS:8104. TP folds the lower bound into the indexed displacement DS:8063."
+
+[[global]]
+offset = 0x0776
+name = "contlist"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x079C
+name = "telluserevent"
+type = "Byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0766
+name = "timedout"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x07AC
+name = "LastWFCX"
+type = "Byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x07AD
+name = "LastWFCY"
+type = "Byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x738D
+name = "blankmenunow"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0779
+name = "doneafterNext"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x15CE
+name = "LastKeyPress"
+type = "LongInt"
+size = 4
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x0004
+name = "ANSWER"
+type = "array[1..203] of Char"
+size = 203
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x00D0
+name = "WFCNET"
+type = "array[1..98] of Char"
+size = 98
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x0132
+name = "WFC"
+type = "array[1..1153] of Char"
+size = 1153
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x05B4
+name = "WFC0"
+type = "array[1..344] of Char"
+size = 344
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x070C
+name = "RingNumber"
+type = "Byte"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x070D
+name = "MultiRinging"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x075C
+name = "ChatChannel"
+type = "Integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x0753
+name = "TempSysOp"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x29FA
+name = "nodechatlastrec"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x7988
+name = "CreditsLastUpdated"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Address confirmed by LOGON.getuser."
+
+[[global]]
+offset = 0x15D2
+name = "gotname"
+type = "Boolean"
+size = 1
+unit = "LOGON"
+comment = "Address confirmed by RG6 overlay references."
+
+[[global]]
+offset = 0x15D4
+name = "olduser"
+type = "userrec"
+size = 512
+unit = "LOGON"
+comment = "Address confirmed by RG6 overlay references."
+
+[[global]]
+offset = 0x1BA6
+name = "FossilPort"
+type = "Word"
+size = 2
+unit = "COMMON"
+comment = "Address confirmed by RG6 overlay references."
+
+[[global]]
+offset = 0x070E
+name = "HexDigits"
+type = "array[0..15] of Char"
+size = 16
+unit = "LOGON"
+comment = "Indexed by LOGON.Hex."
+
+[[global]]
+offset = 0x0E42
+name = "BoardListType"
+type = "Integer"
+size = 2
+unit = "SYSOP8"
+comment = "Typed constant used by the message base editor."
+
+[[global]]
+offset = 0x96E8
+name = "callfromarea"
+type = "Integer"
+size = 2
+unit = "CUSER"
+comment = "Address confirmed by the country selection and phone prompts."
+
+[[global]]
+offset = 0x0E78
+name = "ColorName"
+type = "array[0..7] of string[7]"
+size = 64
+unit = "SYSOP2K"
+comment = "Typed constant address confirmed by original overlay references."
+
+[[global]]
+offset = 0x07C4
+name = "SYSKEY"
+type = "array[1..1269] of Char"
+size = 1269
+unit = "COMMON2"
+comment = "Typed constant address confirmed by original overlay references."
+
+[[global]]
+offset = 0x0CBA
+name = "Win1"
+type = "array[1..51] of Char"
+size = 51
+unit = "COMMON2"
+comment = "Typed constant address confirmed by original overlay references."
+
+[[global]]
+offset = 0x0CEE
+name = "Win2"
+type = "array[1..42] of Char"
+size = 42
+unit = "COMMON2"
+comment = "Typed constant address confirmed by original overlay references."
+
+[[global]]
+offset = 0x0D18
+name = "Win3"
+type = "array[1..80] of Char"
+size = 80
+unit = "COMMON2"
+comment = "Typed constant address confirmed by original overlay references."
+
+[[global]]
+offset = 0x0D68
+name = "Win4"
+type = "array[1..96] of Char"
+size = 96
+unit = "COMMON2"
+comment = "Typed constant address confirmed by original overlay references."
+
+[[global]]
+offset = 0x0DC8
+name = "Win5"
+type = "array[1..113] of Char"
+size = 113
+unit = "COMMON2"
+comment = "Typed constant address confirmed by original overlay references."
+
+[[global]]
+offset = 0x9624
+name = "locbatup"
+type = "Boolean"
+size = 1
+unit = "FILE1"
+comment = "Offset recovered from the original overlay instructions."
+
+[[global]]
+offset = 0x0788
+name = "RoomNumber"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Offset recovered from the original overlay instructions."
+
+[[global]]
+offset = 0x075B
+name = "MultiNodeChat"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Offset recovered from the original overlay instructions."
+
+[[global]]
+offset = 0x947E
+name = "ImportFile"
+type = "Text"
+size = 256
+unit = "MAIL1"
+
+[[global]]
+offset = 0x957E
+name = "ImportFileOpen"
+type = "Boolean"
+size = 1
+unit = "MAIL1"
+
+[[global]]
+offset = 0x9622
+name = "Escp"
+type = "Boolean"
+size = 1
+unit = "MAIL1"
+
+[[global]]
+offset = 0x9580
+name = "LastLine"
+type = "astr"
+size = 161
+unit = "MAIL1"
+
+[[global]]
+offset = 0x9621
+name = "ScreenLines"
+type = "Byte"
+size = 1
+unit = "MAIL1"
+
+[[global]]
+offset = 0x0768
+name = "onekcr"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0769
+name = "onekda"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+[[global]]
+offset = 0x0FB8
+name = "autolist"
+type = "boolean"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x0FB9
+name = "userinfotyp"
+type = "byte"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x0FBA
+name = "f_state"
+type = "array[0..14] of boolean"
+size = 15
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x0FCA
+name = "f_gentext"
+type = "string[30]"
+size = 31
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x0FEA
+name = "f_acs"
+type = "string[50]"
+size = 51
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x101E
+name = "f_sl1"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1020
+name = "f_sl2"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1022
+name = "f_dsl1"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1024
+name = "f_dsl2"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1026
+name = "f_ar"
+type = "set of acrq"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x102A
+name = "f_ac"
+type = "set of uflags"
+size = 3
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x102D
+name = "f_status"
+type = "set of f_statusflagsrec"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x102E
+name = "f_laston1"
+type = "longint"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1032
+name = "f_laston2"
+type = "longint"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1036
+name = "f_firston1"
+type = "longint"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x103A
+name = "f_firston2"
+type = "longint"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x103E
+name = "f_numcalls1"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1040
+name = "f_numcalls2"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1042
+name = "f_age1"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1044
+name = "f_age2"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1046
+name = "f_gender"
+type = "char"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1048
+name = "f_postratio1"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x104A
+name = "f_postratio2"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x104C
+name = "f_dlkratio1"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x104E
+name = "f_dlkratio2"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1050
+name = "f_dlratio1"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x1052
+name = "f_dlratio2"
+type = "word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x0740
+name = "DIELATER"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0752
+name = "NextState"
+type = "States"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7990
+name = "LastBeep"
+type = "longint"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x7994
+name = "LastKeyHit"
+type = "longint"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x7334
+name = "junkinfo"
+type = "searchrec"
+size = 43
+unit = "COMMON"
+
+[[global]]
+offset = 0x07C2
+name = "ExpandingMCI"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0746
+name = "ParamArr"
+type = "array[1..5] of word"
+size = 10
+unit = "COMMON"
+
+[[global]]
+offset = 0x0750
+name = "Params"
+type = "word"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x0754
+name = "Reverse"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0756
+name = "SavedX"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0757
+name = "SavedY"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x07AE
+name = "ValidationFlags"
+type = "set of uflags"
+size = 3
+unit = "COMMON"
+
+[[global]]
+offset = 0x07B2
+name = "ANSIColorDigits"
+type = "array[0..7] of char"
+size = 8
+unit = "COMMON"
+
+[[global]]
+offset = 0x07BA
+name = "LastTimeSlice"
+type = "longint"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x07BE
+name = "LastCheckTimeSlice"
+type = "longint"
+size = 4
+unit = "COMMON"
