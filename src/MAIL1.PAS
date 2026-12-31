@@ -1,3 +1,4 @@
+{ Message composition and editing. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit mail1;
@@ -11,11 +12,11 @@ procedure InputLine(var i:astr);
 procedure anonymous(offline:boolean; var mheader:mheaderrec);
 
 var
-  ImportFile:text;
-  ImportFileOpen:boolean;
-  LastLine:astr;
-  ScreenLines:byte;
-  Escp:boolean;
+  ImportFile:text;  { Working text stream }
+  ImportFileOpen:boolean;  { Import stream active }
+  LastLine:astr;  { Final line number }
+  ScreenLines:byte;  { Display line count }
+  Escp:boolean;  { Escape key seen }
 
 implementation
 
@@ -26,9 +27,10 @@ const
    ScrollSize = 5;      {number of lines to scroll by}
    MsgMaxLen = 78;
 
+  { Determine anonymous posting status. }
   procedure anonymous(offline:boolean; var mheader:mheaderrec);
   var
-    an:anontyp;
+    an:anontyp;  { Result of memboard.anonymous }
     c:char;
     b:byte;
     s:string[36];
@@ -112,29 +114,31 @@ const
     end;
   end;
 
+{ Collect the text of a new message. }
 function InputMessage(pub,uti:boolean; ftit:astr; var mheader:mheaderrec;ReadInMsg:astr):boolean;
 type
   LinePointer = ^LineArray;
   LineArray = array[1..200] of string[100];
 
-var LinePtr : LinePointer;
-    mftit,fto,s,s1,s2:astr;
-    i,j,k,MaxLi,quoteli,lastquoteline,MaxQuoteLines,CurrentLine:integer;
-    nodesave:byte;
-    LineTotal:1..200;
+var LinePtr : LinePointer;  { Line buffer pointer }
+    mftit,fto,s,s1,s2:astr;  { Mftit text, File recipient }
+    i,j,k,MaxLi,quoteli,lastquoteline,MaxQuoteLines,CurrentLine:integer;  { Maximum lines, Line selected for quoting, Last line selected for quoting, Quote line limit, Line being edited }
+    nodesave:byte;  { Saved node state }
+    LineTotal:1..200;  { Message line count }
     c:char;
     cantabort,saveline,exited,save,
-    abortit:boolean;
+    abortit:boolean;  { Cancel editing }
     topline,
-    ccol:integer;
-    insert_mode:boolean;
-    oldtimewarn:boolean;
-    phyline:array[1..20] of string[79];
+    ccol:integer;  { Current column }
+    insert_mode:boolean;  { Insert mode enabled }
+    oldtimewarn:boolean;  { Saved timewarn }
+    phyline:array[1..20] of string[79];  { Physical screen lines }
 
+{ Attach a file to the message. }
 procedure fileattach;
 var
-  dok,kabort,addbatch:boolean;
-  tooktime:longint;
+  dok,kabort,addbatch:boolean;  { Operation succeeded, Cancellation requested, Queue for batch transfer }
+  tooktime:longint;  { Time charged for transfer }
 begin
   nl;
   if pynq('Attach a file to this message? ') then
@@ -181,6 +185,7 @@ begin
     end;
 end;
 
+{ Process the message signature. }
 procedure ansig(x,y:integer);
 begin
   if (Speed > 0) then
@@ -192,6 +197,7 @@ begin
     gotoxy(x, y);
 end;
 
+{ Process the message lines. }
 procedure dolines;
 begin
    if (okansi or okavatar) then
@@ -200,28 +206,33 @@ begin
      print('[---:----:----:----:----:----:----:----|----:----:----:----:----:----:----:---]');
 end;
 
+{ Count the lines in the message. }
 procedure count_lines;
 begin
      LineTotal := MaxLi;
      while (LineTotal>0) and (length(LinePtr^[LineTotal])=0) do dec(LineTotal);
 end;
 
+{ Append a separating space. }
 procedure append_space;
 begin
    LinePtr^[CurrentLine]:=LinePtr^[CurrentLine]+' ';
 end;
 
+{ Measure the current line. }
 function curlength:byte;
 begin
    curlength:=length(LinePtr^[CurrentLine]);
 end;
 
+{ Test for a line boundary. }
 function line_boundry: boolean;
    {is the cursor at either the start of the end of a line?}
 begin
    line_boundry:=(ccol=1) or (ccol>curlength);
 end;
 
+{ Read the character at the cursor. }
 function curchar:char;
    {return the character under the cursor}
 begin
@@ -231,6 +242,7 @@ begin
       curchar:=' ';
 end;
 
+{ Find the last character. }
 function lastchar: char;
    {return the last character on the current line}
 begin
@@ -240,6 +252,7 @@ begin
       lastchar:=LinePtr^[CurrentLine][curlength];
 end;
 
+{ Trim trailing whitespace. }
 procedure remove_trailing;
 begin
    while (length(LinePtr^[CurrentLine])>0) and
@@ -247,6 +260,7 @@ begin
      dec(LinePtr^[CurrentLine][0]);
 end;
 
+{ Test for a word separator. }
 function delimiter: boolean;
    {return true if the current character is a delimiter for words}
 begin
@@ -258,8 +272,9 @@ begin
    end;
 end;
 
+{ Restore the editing position. }
 procedure reposition(x:boolean);
-var eol:byte;
+var eol:byte;  { End of line }
 begin
    if x then begin
       eol:=curlength+1;
@@ -274,12 +289,14 @@ begin
      UserColor(1);
 end;
 
+{ Select the physical screen line. }
 procedure set_phyline;
    {set physical line to match logical line (indicates display update)}
 begin
    phyline[CurrentLine-topline+1]:=LinePtr^[CurrentLine];
 end;
 
+{ Clear the remainder of the line. }
 procedure clear_eol;
 begin
    if not okavatar then SerialOut(#27'[K')
@@ -287,6 +304,7 @@ begin
    if (wantout) then clreol;
 end;
 
+{ Shorten the current line. }
 procedure truncate_line;
    {update screen after changing end-of-line}
 begin
@@ -296,8 +314,9 @@ begin
    {set_phyline;  don't understand this}
 end;
 
+{ Refresh the local console display. }
 procedure refresh_screen;
-var pline, pcol, phline, junk:byte;
+var pline, pcol, phline, junk:byte;  { Result of CurrentLine, Result of ccol, Physical screen lines }
 
 begin
    if (CurrentLine >= MaxLi) then CurrentLine:=MaxLi;
@@ -340,6 +359,7 @@ begin
 end;
 
 
+{ Scroll the editing window. }
 procedure scroll_screen(lines: integer);
 begin
    inc(topline,lines);
@@ -357,6 +377,7 @@ begin
 end;
 
 
+{ Move up one line. }
 procedure cursor_up;
 begin
    if CurrentLine>1 then
@@ -369,6 +390,7 @@ begin
 end;
 
 
+{ Move down one line. }
 procedure cursor_down;
 begin
    inc(CurrentLine);
@@ -386,18 +408,21 @@ begin
       reposition(FALSE);
 end;
 
+{ Move to the end of the line. }
 procedure cursor_endline;
 begin
    ccol:=79;
    reposition(TRUE);
 end;
 
+{ Move to the start of the line. }
 procedure cursor_startline;
 begin
    ccol:=1;
    reposition(TRUE);
 end;
 
+{ Move the cursor one column left. }
 procedure cursor_left;
 begin
    if ccol=1 then
@@ -413,6 +438,7 @@ begin
    end;
 end;
 
+{ Move the cursor one column right. }
 procedure cursor_right;
 begin
    if ccol>curlength then begin
@@ -424,6 +450,7 @@ begin
    end;
 end;
 
+{ Advance one word. }
 procedure cursor_wordright;
 begin
    if delimiter then begin
@@ -446,6 +473,7 @@ begin
 end;
 
 
+{ Back up one word. }
 procedure cursor_wordleft;
 begin
    if delimiter then begin
@@ -476,6 +504,7 @@ begin
    end;
 end;
 
+{ Remove the current line. }
 procedure delete_line;
    {delete the line at the cursor}
 var i:byte;
@@ -488,6 +517,7 @@ begin
       dec(LineTotal);
 end;
 
+{ Insert a blank line. }
 procedure insert_line(contents: astr);
    {open a new line at the cursor}
 var
@@ -503,6 +533,7 @@ begin
       LineTotal:=CurrentLine;
 end;
 
+{ Reflow the current paragraph. }
 procedure reformat_paragraph;
 begin
    remove_trailing;
@@ -555,12 +586,13 @@ begin
 
 end;
 
+{ Wrap text at the right margin. }
 procedure word_wrap;
    {line is full and a character must be inserted.  perform word-wrap,
     updating screen and leave ready for the insertion}
 var
    pcol,
-   pline:byte;
+   pline:byte;  { Result of CurrentLine }
 
 begin
    remove_trailing;
@@ -610,6 +642,7 @@ begin
       refresh_screen;
 end;
 
+{ Combine adjacent lines. }
 procedure join_lines;
    {join the current line with the following line, if possible}
 begin
@@ -630,10 +663,11 @@ begin
    refresh_screen;
 end;
 
+{ Split the line at the cursor. }
 procedure split_line;
    {splits the current line at the cursor, leaves cursor in original position}
 var
-   pcol:byte;
+   pcol:byte;  { Result of ccol }
 
 begin
    pcol:=ccol;
@@ -654,6 +688,7 @@ begin
 end;
 
 
+{ Advance to a new line. }
 procedure cursor_newline;
 begin
    if (insert_mode) then split_line;
@@ -661,10 +696,11 @@ begin
    cursor_down;
 end;
 
+{ Reflow the message buffer. }
 procedure fs_reformat;
    {reformat paragraph, update display}
 var
-   pline:byte;
+   pline:byte;  { Result of CurrentLine }
 
 begin
    pline:=CurrentLine;
@@ -686,6 +722,7 @@ end;
 
 
 
+{ Insert a character at the cursor. }
 procedure insert_char(c: char);
 begin
 
@@ -736,6 +773,7 @@ begin
    set_phyline;
 end;
 
+{ Delete the character at the cursor. }
 procedure delete_char;
 begin
    {delete whole line if it is empty}
@@ -755,6 +793,7 @@ begin
    end;
 end;
 
+{ Delete through the next word boundary. }
 procedure delete_wordright;
 begin
    if curchar=' ' then
@@ -770,6 +809,7 @@ begin
      end;
 end;
 
+{ Move down one screen. }
 procedure page_down;
 begin
    if topline+ScreenLines<MaxLi then begin
@@ -778,6 +818,7 @@ begin
    end;
 end;
 
+{ Move up one screen. }
 procedure page_up;
 begin
    if topline>1 then begin
@@ -792,6 +833,7 @@ begin
    end;
 end;
 
+{ Insert a blank line. }
 procedure fs_insert_line;
    {open a blank line, update display}
 begin
@@ -802,6 +844,7 @@ begin
       refresh_screen;
 end;
 
+{ Remove the current line. }
 procedure fs_delete_line;
    {delete the line at the cursor, update display}
 begin
@@ -809,6 +852,7 @@ begin
    refresh_screen;
 end;
 
+{ Show insert or overwrite mode. }
 procedure display_insert_status;
 begin
    ansig(69,1);
@@ -817,6 +861,7 @@ begin
       else prompt('OVR)');
 end;
 
+{ Initialize the editor display. }
 procedure prepare_screen;
 var i:byte;
 begin
@@ -847,12 +892,14 @@ begin
    scroll_screen(0); {causes redisplay}
 end;
 
+{ Repaint the current display. }
 procedure redisplay;
 begin
    topline:=CurrentLine-ScreenLines div 2;
    prepare_screen;
 end;
 
+{ Display editor commands. }
 procedure fs_help;
 begin
   cls;
@@ -861,11 +908,13 @@ begin
   prepare_screen;
 end;
 
+{ Select text to quote from the original message. }
 procedure doquote (ReDrawScreen : boolean);
-var fline,nline:word;
-    qf:text;
-    done:boolean;
+var fline,nline:word;  { Line positions }
+    qf:text;  { Working text stream }
+    done:boolean;  { Loop exit flag }
 
+   { Leave the current message operation. }
    procedure getout(x:boolean);
    begin
      if x then close(qf);
@@ -988,6 +1037,7 @@ begin
    Lasterror := IOResult;
 end;
 
+{ Edit message text in full-screen mode. }
 procedure fs_editor;
 
 var
@@ -1102,8 +1152,9 @@ F_CTRLRIGHT,6:cursor_wordright; { ^F }
    invisedit:=FALSE;
 end;
 
+  { List the current message text. }
   procedure listit(stline:integer; linenum,disptotal:boolean);
-  var lasts:astr;
+  var lasts:astr;  { Lasts text }
       l:integer;
   begin
     mciallowed:=FALSE;
@@ -1139,8 +1190,9 @@ end;
     mciallowed:=TRUE;
   end;
 
+  { Collect message addressing details. }
   procedure AddressMessage;
-  var u:userrec;
+  var u:userrec;  { Caller account }
       s1:string[50];
       i:integer;
   begin
@@ -1223,6 +1275,7 @@ end;
   end;
 
 
+  { Replace matching text. }
   procedure Replace;
   begin
     if (LineTotal<=1) then print('^7Nothing to replace!') else begin
@@ -1266,6 +1319,7 @@ end;
     end;
   end;
 
+  { Print the message title. }
   procedure printmsgtitle;
   begin
     print(fstring.entermsg1);
@@ -1273,14 +1327,16 @@ end;
     dolines;
   end;
 
+  { Collect the text of a new message. }
   procedure inputthemessage;
   var
     t1:integer;
 
+    { Accept an uploaded file. }
     procedure uploadfile;
     var
-      dok,kabort,addbatch:boolean;
-      tooktime:longint;
+      dok,kabort,addbatch:boolean;  { Operation succeeded, Cancellation requested, Queue for batch transfer }
+      tooktime:longint;  { Time charged for transfer }
     begin
       nl;
       s:='';
@@ -1582,6 +1638,7 @@ end;
     end;
   end;
 
+  { Save the composed message. }
   procedure saveit;
   var i,j:integer;
       c:char;
@@ -1789,12 +1846,14 @@ begin
     FreeMem(LinePtr,Maxli * 120);
 end;
 
+{ Read one message line. }
 procedure inputline(var i:astr);
 var s:astr;
-    cp,rp,cv,cc,j:integer;
+    cp,rp,cv,cc,j:integer;  { Command character }
     c,c1,ccc:char;
-    hitcmdkey,hitbkspc,dothischar:boolean;
+    hitcmdkey,hitbkspc,dothischar:boolean;  { Command key pressed, Backspace pressed, Accept current character }
 
+  { Erase the preceding character. }
   procedure bkspc;
   begin
     if (cp>1) then begin

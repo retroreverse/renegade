@@ -1,3 +1,4 @@
+{ Menu rendering and command visibility. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Other menu functions - generic, list, etc. }
@@ -16,12 +17,13 @@ procedure showthismenu;
 
 implementation
 
+{ Load the menu definition. }
 procedure readin;
-var filv:text;
-    LastTime:longint;
-    s,lcmdlistentry:astr;
+var filv:text;  { Stream for curmenu }
+    LastTime:longint;  { Timer sample }
+    s,lcmdlistentry:astr;  { Command listing entry }
     i,j:integer;
-    cc:char;
+    cc:char;  { Command character }
     b:boolean;
 begin
   cmdlist:='';
@@ -161,16 +163,19 @@ begin
   end;
 end;
 
+{ Display available commands. }
 procedure showcmds(listtype:integer);
-var i,j,numrows:integer;
+var i,j,numrows:integer;  { Number of rows }
     s,s1:astr;
 
+  { Render a menu entry. }
   function type1(i:integer):astr;
   begin
     type1:=mn(i,3)+mln(MenuCommand^[i].ckeys,3)+mln(MenuCommand^[i].cmdkeys,4)+
            mln(MenuCommand^[i].options,15);
   end;
 
+  { Show the flag letter or a dash. }
   function sfl(b:boolean; c:char):char;
   begin
     if (b) then sfl:=c else sfl:='-';
@@ -222,6 +227,7 @@ begin
   else print('**No Commands on this menu**');
 end;
 
+{ Test access to this command. }
 function oksecurity(i:integer; var cmdnothid:boolean):boolean;
 begin
   oksecurity:=FALSE;
@@ -230,13 +236,15 @@ begin
   oksecurity:=TRUE;
 end;
 
+{ Render the current menu. }
 procedure genericmenu(t:integer);
 var
     s:astr;
-    gcolors:array [1..3] of byte;
-    onlin,i,j,colsiz,numcols,maxright:integer;
-    cmdnothid:boolean;
+    gcolors:array [1..3] of byte;  { Generated menu palette }
+    onlin,i,j,colsiz,numcols,maxright:integer;  { Caller online status, Menu column width, Number of columns, Rightmost column }
+    cmdnothid:boolean;  { Command visible to caller }
 
+  { Generate a color menu. }
   function gencolored(keys:astr; desc:astr; acc:boolean):astr;
   begin
     s:=desc;
@@ -251,6 +259,7 @@ var
     gencolored:='^'+cstr(gcolors[3])+desc;
   end;
 
+  { Handle a semicolon command sequence. }
   function semicmd(s:string; x:integer):string;
   var i,p:integer;
   begin
@@ -264,6 +273,7 @@ var
     semicmd:=s;
   end;
 
+  { Center text in the available width. }
   function tcentered(c:integer; s:astr):astr;
   const spacestr='                                               ';
   begin
@@ -272,6 +282,7 @@ var
     tcentered:=copy(spacestr,1,c)+s;
   end;
 
+  { Select generated menu colors. }
   procedure newgcolors(s:string);
   var s1:string;
   begin
@@ -280,6 +291,7 @@ var
     s1:=semicmd(s,3); if (s1<>'') then gcolors[3]:=value(s1);
   end;
 
+  { Draw menu titles. }
   procedure dotitles;
   var i:integer;
       b:boolean;
@@ -300,6 +312,7 @@ var
     nl;
   end;
 
+  { Find the rightmost menu column. }
   procedure getmaxright;
   var
     i:integer;
@@ -329,6 +342,7 @@ var
         end;
   end;
 
+  { Generate the tutorial menu. }
   procedure gen_tuto;
   var i,j:integer;
       b:boolean;
@@ -356,6 +370,7 @@ var
       inc(noc, GlobalMenuCommands);
   end;
 
+  { Strip terminal formatting from the text. }
   procedure stripc(var s1:astr);
   var s:astr;
       i:integer;
@@ -368,6 +383,7 @@ var
     s1:=s;
   end;
 
+  { Render the current menu. }
   procedure gen_norm;
   var s1:astr;
       Temp:astr;
@@ -431,6 +447,7 @@ begin
   displayingmenu:=FALSE;
 end;
 
+{ Render the current menu. }
 procedure showthismenu;
 var s:astr;
 begin

@@ -1,3 +1,4 @@
+{ Shared record layouts and limits. }
 const
   Build = 'Y2Ka2';
 {$ifdef MSDOS}

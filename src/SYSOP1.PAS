@@ -1,3 +1,4 @@
+{ External protocol editor. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Protocol Editor }
@@ -15,9 +16,10 @@ implementation
 
 uses file1, menus2;
 
-var menuchanged:boolean;
-    x:integer;
+var menuchanged:boolean;  { Unsaved edits }
+    x:integer;  { Selected entry }
 
+{ Show editor help. }
 procedure ee_help;
 begin
   print(' #:Modify item   <CR>Redisplay screen');
@@ -26,11 +28,13 @@ begin
   lcmds(15,3,'Quit and save','Last entry in list');
 end;
 
+{ Edit external transfer protocols. }
 procedure exproedit;
 var
-  ii,xloaded:integer;
+  ii,xloaded:integer;  { Loaded entry number }
   c:char;
 
+  { Delete a protocol entry. }
   procedure xed(i:integer);
   var x:integer;
   begin
@@ -45,6 +49,7 @@ var
     Lasterror := IOResult;
   end;
 
+  { Insert a protocol entry. }
   procedure xei(i:integer);
   var x:integer;
   begin
@@ -73,6 +78,7 @@ var
     Lasterror := IOResult;
   end;
 
+  { Choose between upload and download. }
   function udq:integer;
   var c:char;
   begin
@@ -81,17 +87,20 @@ var
     if (c='U') then udq:=1 else udq:=2;
   end;
 
+  { Modify a protocol entry. }
   procedure xem;
   var s:astr;
       i,j,ii:integer;
       c:char;
-      changed:boolean;
+      changed:boolean;  { Unsaved edits }
 
+    { Suppress fields for built-in protocols. }
     function cfip(pt:integer; s:astr):astr;
     begin
       if (pt<1) or (pt>5) then cfip:=s else cfip:='';
     end;
 
+    { Quote a nonempty value or mark it absent. }
     function nnon(s:astr):astr;
     begin
       if (s<>'') then nnon:='"'+s+'"' else nnon:='*None*';
@@ -305,6 +314,7 @@ var
     Lasterror := IOResult;
   end;
 
+  { Reposition a protocol entry. }
   procedure xep;
   var i,j,k:integer;
   begin
@@ -323,6 +333,7 @@ var
     Lasterror := IOResult;
   end;
 
+  { Format a protocol selection key. }
   function nar(c:char):char;
   begin
     if c='@' then nar:=' ' else nar:=c;

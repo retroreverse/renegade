@@ -1,3 +1,4 @@
+{ Message base compaction. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit msgpack;
@@ -12,16 +13,18 @@ implementation
 
 uses mail0;
 
+{ Compact message storage. }
 procedure packbase(fn : astr; maxm : longint);
 
 var
-    brdf1,brdf2 : file;
-    buffer : array[1..4096] of char;
-    msghdrf1,msghdrf2 : file of mheaderrec;
-    mheader : mheaderrec;
-    numm,i,idx,totload,buffered : word;
-    needpack : boolean;
+    brdf1,brdf2 : file;  { Working binary file }
+    buffer : array[1..4096] of char;  { I/O buffer }
+    msghdrf1,msghdrf2 : file of mheaderrec;  { File of mheader records }
+    mheader : mheaderrec;  { Message header }
+    numm,i,idx,totload,buffered : word;  { Number of messages, Current entry number, Total entries loaded, In-memory message data }
+    needpack : boolean;  { Compaction required }
 
+  { Stop packing after an error. }
   procedure ohshit;
   begin
     sysoplog('Error renaming temp files while packing.');

@@ -1,3 +1,4 @@
+{ Sysop account editing and access flags. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { user editor }
@@ -41,6 +42,7 @@ implementation
 
 uses mail0, Script, ShortMsg, cuser, timefunc, user;
 
+{ List restricted account functions. }
 procedure restric_list;
 begin
   begin
@@ -60,6 +62,7 @@ begin
   end;
 end;
 
+{ Display special account flags. }
 function spflags(u:userrec):astr;
 var r:uflags;
     s:astr;
@@ -77,10 +80,11 @@ begin
   spflags:=s;
 end;
 
+{ Select a validation profile. }
 function pickval:char;
 var
-  Choice:char;
-  Index:char;
+  Choice:char;  { Menu selection }
+  Index:char;  { Current entry number }
   c:char;
 begin
   Choice := #0;
@@ -112,6 +116,7 @@ begin
   pickval := Choice;
 end;
 
+{ Apply the selected validation settings to the account. }
 procedure autoval(var u:userrec; un:integer);
 var
   c:char;
@@ -125,11 +130,13 @@ begin
     end;
 end;
 
+{ Display the selected account. }
 procedure showuserinfo(typ,usern:integer; user1:userrec);
 var
   ii:astr;
   i:integer;
 
+  { Display the first account panel. }
   procedure shi1(var i:integer);
   var c:char;
   begin
@@ -224,6 +231,7 @@ var
     inc(i);
   end;
 
+  { Display the second account panel. }
   procedure shi2(var i:integer);
   begin
     shi1(i);
@@ -239,21 +247,24 @@ begin
   end;
 end;
 
+{ Edit caller records. }
 procedure uedit(usern:integer);
-var user,user1:userrec;
+var user,user1:userrec;  { Caller account }
     r:uflags;
-    f:file;
+    f:file;  { Working binary file }
     ii,is,s:astr;
-    i,i1,x,oldusern:integer;
+    i,i1,x,oldusern:integer;  { Saved usern }
     byt:byte;
     c:char;
-    save,save1:boolean;
+    save,save1:boolean;  { Keep changes, Saved 1 }
 
+  { Format a user name. }
   function unam:astr;
   begin
     unam:=caps(user.name)+' #'+cstr(usern);
   end;
 
+  { Select an account search mode. }
   function searchtype(i:integer):string;
   begin
     case i of
@@ -268,8 +279,9 @@ var user,user1:userrec;
     end;
   end;
 
+  { Locate a search field. }
   function find_fs:string;
-  var fsf:f_statusflagsrec;
+  var fsf:f_statusflagsrec;  { File status bits }
       s:astr;
   begin
     s:='';
@@ -287,6 +299,7 @@ var user,user1:userrec;
     find_fs:=s;
   end;
 
+  { Print the current search option. }
   procedure pcuropt;
   var r:uflags;
       s:astr;
@@ -339,12 +352,14 @@ var user,user1:userrec;
     nl;
   end;
 
+  { Test whether an account matches. }
   function okusr(x:integer):boolean;
-  var fsf:f_statusflagsrec;
-      u:userrec;
+  var fsf:f_statusflagsrec;  { File status bits }
+      u:userrec;  { Caller account }
       i,j:integer;
-      ok:boolean;
+      ok:boolean;  { Operation succeeded }
 
+    { Report an unsuccessful search. }
     function nofindit(s:astr):boolean;
     begin
       nofindit:=(pos(allcaps(f_gentext),allcaps(s))=0);
@@ -410,6 +425,7 @@ var user,user1:userrec;
     okusr:=ok;
   end;
 
+  { Search for matching records. }
   procedure search(i:integer);
   var n:integer;
   begin
@@ -423,6 +439,7 @@ var user,user1:userrec;
     close(uf);
   end;
 
+  { Reset search criteria. }
   procedure clear_f;
   var i:integer;
   begin
@@ -438,13 +455,15 @@ var user,user1:userrec;
     f_dlratio1:=0; f_dlratio2:=65535;
   end;
 
+  { Select a search option. }
   procedure stopt;
-  var fsf:f_statusflagsrec;
-      i,usercount:integer;
-      c,ch:char;
-      done:boolean;
+  var fsf:f_statusflagsrec;  { File status bits }
+      i,usercount:integer;  { Number of accounts }
+      c,ch:char;  { Input character }
+      done:boolean;  { Loop exit flag }
       s:astr;
 
+    { Edit a byte field. }
     procedure chbyte(var x:integer);
     var s:astr;
         i:integer;
@@ -454,6 +473,7 @@ var user,user1:userrec;
       if ((i>=0) and (i<=255)) then x:=i;
     end;
 
+    { Edit a word field. }
     procedure chword(var x:word);
     var s:astr;
         w:word;
@@ -465,6 +485,7 @@ var user,user1:userrec;
       end;
     end;
 
+    { Read a numeric range. }
     procedure inp_range(var w1,w2:word; r1,r2:word);
     begin
       print('Range: '+cstr(r1)+'..'+cstr(r2));
@@ -472,6 +493,7 @@ var user,user1:userrec;
       prt('Upper limit ['+cstr(w2)+'] : '); chword(w2);
     end;
   
+    { Read access criteria. }
     function get_f_ac:string;
     var r:uflags;
         s:string[30];
@@ -644,10 +666,11 @@ var user,user1:userrec;
     until ((done) or (hangup));
   end;
 
+  { Remove mail belonging to the account. }
   procedure killusermail;
-  var mheader:mheaderrec;
-      i,xbread:word;
-      u:userrec;
+  var mheader:mheaderrec;  { Message header }
+      i,xbread:word;  { Loaded message board number }
+      u:userrec;  { Caller account }
   begin
     xbread:=readboard;
     initboard(-1);
@@ -670,9 +693,10 @@ var user,user1:userrec;
     initboard(xbread);
   end;
 
+  { Remove votes belonging to the account. }
   procedure killuservotes;
-  var vfile:file of votingr;
-      topic:votingr;
+  var vfile:file of votingr;  { File of votingr records }
+      topic:votingr;  { Voting topic }
       i:integer;
   begin
     assign(vfile,general.datapath+'voting.dat');
@@ -691,6 +715,7 @@ var user,user1:userrec;
     Lasterror := IOResult;
   end;
 
+  { Remove a caller account. }
   procedure delusr;
   var i:integer;
   begin
@@ -711,6 +736,7 @@ var user,user1:userrec;
     end;
   end;
 
+  { Rename the caller account. }
   procedure renusr;
   begin
     if (deleted in user.sflags) then print('Can''t rename deleted users.')
@@ -730,9 +756,10 @@ var user,user1:userrec;
     end;
   end;
 
+  { Change account flags. }
   procedure chhflags;
   var c:char;
-      done:boolean;
+      done:boolean;  { Loop exit flag }
   begin
     done:=FALSE;
     nl;
@@ -755,6 +782,7 @@ var user,user1:userrec;
     save:=TRUE;
   end;
 
+  { Change the security level. }
   procedure chhsl;
   begin
     prt('Enter new SL: '); ini(byt);
@@ -772,6 +800,7 @@ var user,user1:userrec;
     end;
   end;
 
+  { Change the download security level. }
   procedure chhdsl;
   begin
     prt('Enter new DSL: '); ini(byt);
@@ -789,11 +818,12 @@ var user,user1:userrec;
     end;
   end;
 
+  { Update matching account records. }
   procedure chrecords(beg:byte);
   var on:byte;
       c:char;
       i:longint;
-      done:boolean;
+      done:boolean;  { Loop exit flag }
 
   begin
     done:=FALSE;

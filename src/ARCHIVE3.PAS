@@ -1,3 +1,4 @@
+{ Archive repacking. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit archive3;
@@ -6,7 +7,7 @@ interface
 
 uses crt, dos, overlay, common;
 
-var rezipcmd:string[100];
+var rezipcmd:string[100];  { Repack command }
 
 procedure rezipstuff;
 procedure cvtfiles(b:integer; fn:astr; var c_files,c_oldsiz,c_newsiz:longint);
@@ -15,14 +16,15 @@ implementation
 
 uses archive1, execbat, file0, file11;
 
+{ Repack the selected archives. }
 procedure cvtfiles(b:integer; fn:astr; var c_files,c_oldsiz,c_newsiz:longint);
-var fi:file of byte;
-    f:ulfrec;
-    s,ps,ns,es:astr;
-    oldsiz,newsiz:longint;
-    oldboard,rn:integer;
-    atype,i:byte;
-    ok:boolean;
+var fi:file of byte;  { File of byte records }
+    f:ulfrec;  { File directory entry }
+    s,ps,ns,es:astr;  { Path component }
+    oldsiz,newsiz:longint;  { Saved filesize, Size after conversion }
+    oldboard,rn:integer;  { Previous selection to restore, Record number }
+    atype,i:byte;  { Archive format }
+    ok:boolean;  { Operation succeeded }
 begin
   oldboard:=fileboard;
   if (fileboard<>b) then changefileboard(b);
@@ -130,11 +132,12 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Repack the selected archives. }
 procedure rezipstuff;
-var fn:astr;
-    c_files,c_oldsiz,c_newsiz:longint;
+var fn:astr;  { File name }
+    c_files,c_oldsiz,c_newsiz:longint;  { Archive count, Original archive bytes, Repacked archive bytes }
     i:integer;
-    ok1:boolean;
+    ok1:boolean;  { Result of pynq }
 begin
   print(^M^J'Re-compress archives -'^M^J);
   print('Filespec:');

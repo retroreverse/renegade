@@ -1,3 +1,4 @@
+{ Voting topics, ballots and results. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { The voting section. }
@@ -19,18 +20,19 @@ procedure trackuser;
 procedure addtopic;
 
 var
-  MaxTopics:byte;
-  AvailableTopics:array[1..25] of byte;
-  topic:votingr;
+  MaxTopics:byte;  { Topic limit }
+  AvailableTopics:array[1..25] of byte;  { Topics eligible for voting }
+  topic:votingr;  { Voting topic }
 procedure gettopics(InEditor:boolean);
 
 implementation
 
 uses user;
 
+{ Load voting topics. }
 procedure gettopics(InEditor:boolean);
 var
-  RealTopicNumber:integer;
+  RealTopicNumber:integer;  { Loop index }
 begin
   MaxTopics := 0;
   reset(VotingFile);
@@ -48,10 +50,11 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Identify outstanding ballots. }
 function unvotedtopics:byte;
 var
-  TopicNumber:byte;
-  HowMany:byte;
+  TopicNumber:byte;  { Selected voting topic }
+  HowMany:byte;  { Number requested }
 begin
   HowMany := 0;
   reset(VotingFile);
@@ -67,9 +70,10 @@ begin
   unvotedtopics := HowMany;
 end;
 
+{ Show voting topics. }
 procedure listtopics(InEditor:boolean);
 var
-  TopicNumber:byte;
+  TopicNumber:byte;  { Selected voting topic }
 begin
   GetTopics(InEditor);
   reset(VotingFile);
@@ -97,9 +101,10 @@ begin
     pausescr(FALSE);
 end;
 
+{ Vote on remaining topics. }
 procedure voteall;
 var
-  TopicNumber:byte;
+  TopicNumber:byte;  { Selected voting topic }
 begin
   if (rvoting in thisuser.flags) then begin
      print('You are restricted from voting.'^M^J);
@@ -117,6 +122,7 @@ begin
     end;
 end;
 
+{ Record a single ballot. }
 procedure voteone(WhichOne:integer);
 begin
   gettopics(FALSE);
@@ -133,6 +139,7 @@ begin
     end;
 end;
 
+{ Show results for one topic. }
 procedure topicresults(TopicNumber:integer; u1:userrec; listvoters:boolean);
 var
   x,j,k,i:integer;
@@ -186,6 +193,7 @@ begin
   pausescr(FALSE);
 end;
 
+{ Display vote totals. }
 procedure results(listvoters:boolean);
 var
   s:astr;
@@ -204,6 +212,7 @@ begin
     topicresults(AvailableTopics[i], thisuser, listvoters);
 end;
 
+{ Run the voting menu. }
 procedure govote(TopicNumber:integer);
 var
   x:integer;
@@ -293,10 +302,11 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Record caller participation. }
 procedure trackuser;
 var
    i:integer;
-   u1:userrec;
+   u1:userrec;  { Caller account }
 begin
   prt(^M^J'Track which user? ');
   finduserws(i);
@@ -315,6 +325,7 @@ begin
     end;
 end;
 
+{ Create a voting topic. }
 procedure addtopic;
 var
   s:string[65];

@@ -1,3 +1,4 @@
+{ Archive member listings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit arcview;
@@ -114,22 +115,22 @@ type
              end;
 
    arjfilerec = Record
-      FirstHdrSize : Byte;
-      ARJversion   : Byte;
-      ARJrequired  : Byte;
-      HostOS       : Byte;
-      Flags        : Byte;
-      Method       : Byte;
-      FileType     : Byte;
-      GarbleMod    : Byte;
+      FirstHdrSize : Byte;  { Header size in bytes }
+      ARJversion   : Byte;  { Archive format version }
+      ARJrequired  : Byte;  { Minimum extractor version }
+      HostOS       : Byte;  { Originating operating system }
+      Flags        : Byte;  { Attribute flags }
+      Method       : Byte;  { Compression method }
+      FileType     : Byte;  { Member type }
+      GarbleMod    : Byte;  { Archive encoding mode }
       Time,
-      Date         : Integer;
-      CompSize     : LongInt;
-      OrigSize     : LongInt;
-      OrigCRC      : Array[1..4] of Byte;
-      EntryName    : Word;
-      AccessMode   : Word;
-      HostData     : Word;
+      Date         : Integer;  { Calendar date }
+      CompSize     : LongInt;  { Compressed byte count }
+      OrigSize     : LongInt;  { Uncompressed byte count }
+      OrigCRC      : Array[1..4] of Byte;  { Uncompressed data checksum }
+      EntryName    : Word;  { Member name }
+      AccessMode   : Word;  { File permissions }
+      HostData     : Word;  { Host-specific attributes }
     end;
 
   outrec=record   {* output information structure *}
@@ -147,13 +148,14 @@ var
   files:integer;          {* number of files *}
   level:integer;          {* output directory level *}
   filetype:integer;       {* file type (1=ARC,2=ZIP,3=ZOO,4=LZH,5=ARJ) *}
-  out:outrec;
-  aborted:boolean;
+  out:outrec;  { Record for out }
+  aborted:boolean;  { Cancellation requested }
 
 implementation
 
 uses file0, file14;
 
+{ Format a zero-padded number. }
 function mnz(l:longint; w:integer):astr;
 var s:astr;
 begin
@@ -162,6 +164,7 @@ begin
   mnz:=s;
 end;
 
+{ Align a numeric column. }
 function mnr(l:longint; w:integer):astr;
 begin
   mnr:=mrn(cstr(l),w);
@@ -169,6 +172,7 @@ end;
 
 {*------------------------------------------------------------------------*}
 
+{ Stop the operation and report the error. }
 procedure abend;
 begin
   print(^M^J'^7** ^5Error processing archive^7 **');
@@ -179,11 +183,12 @@ end;
 
 {*------------------------------------------------------------------------*}
 
+{ Show one archive member. }
 procedure details;
-var i,month,day,year,hour,minute,typ:integer;
-    ampm:char;
-    ratio:longint;
-    outp:astr;
+var i,month,day,year,hour,minute,typ:integer;  { Calendar fields, Clock fields, Result of out.typ }
+    ampm:char;  { Clock suffix }
+    ratio:longint;  { Transfer ratio requirement }
+    outp:astr;  { Argument to printacr }
 begin
   typ:=out.typ;
   for i:=1 to length(out.filename) do
@@ -226,9 +231,10 @@ end;
 
 {*------------------------------------------------------------------------*}
 
+{ Print archive totals. }
 procedure final;
-var outp:string[100];
-    ratio:longint;
+var outp:string[100];  { Argument to printacr }
+    ratio:longint;  { Transfer ratio requirement }
 begin
   {*  final - Display final totals and information.
    *}
@@ -247,9 +253,10 @@ end;
 
 {*------------------------------------------------------------------------*}
 
+{ Read the next byte from the input stream. }
 function getbyte(var fp:file):char;
 var
-  numread:word;
+  numread:word;  { Bytes or records read }
   c:char;
 begin
   if (not aborted) then begin
@@ -264,10 +271,11 @@ end;
 
 {*------------------------------------------------------------------------*}
 
+{ List ZIP archive members. }
 procedure zip_proc(var fp:file);
-var zip:zipfilerec;
-    signature:longint;
-    numread:word;
+var zip:zipfilerec;  { Postal code }
+    signature:longint;  { Identification signature }
+    numread:word;  { Bytes or records read }
     i:integer;
     c:char;
 begin
@@ -303,21 +311,22 @@ begin
   end;
 end;
 
+{ List ARJ archive members. }
 procedure arj_proc(var arjfile:file);
 Type ARJsignature = Record
-      MagicNumber : Word;
-      BasicHdrSiz : Word;
+      MagicNumber : Word;  { Format identifier }
+      BasicHdrSiz : Word;  { Basic header length }
    end;
 
-var Hdr       : arjfilerec;
-   Sig       : ARJsignature;
-   HeaderCrc,topdate,settime: Longint;
-   FileName,filetitle: astr;
-   JunkByte  : Byte;
-   BytesRead,extsize: Word;
-   I,filecount: Integer;
-   TimeStamp : DateTime;
-   DirInfo   : SearchRec;
+var Hdr       : arjfilerec;  { Local file header }
+   Sig       : ARJsignature;  { Identification signature }
+   HeaderCrc,topdate,settime: Longint;  { Block transfer data, File timestamp }
+   FileName,filetitle: astr;  { File name, Filetitle text }
+   JunkByte  : Byte;  { Block transfer data }
+   BytesRead,extsize: Word;  { Input byte count, Block transfer data }
+   I,filecount: Integer;  { Members processed }
+   TimeStamp : DateTime;  { Unpacked timestamp }
+   DirInfo   : SearchRec;  { DOS directory search result }
 
 begin
       BlockRead (ArjFile, Sig, SizeOf(Sig));
@@ -380,9 +389,10 @@ begin
       end;
 end;
 
+{ List ARC archive members. }
 procedure arc_proc(var fp:file);
-var arc:arcfilerec;
-    numread:word;
+var arc:arcfilerec;  { Selected archiver }
+    numread:word;  { Bytes or records read }
     i,typ:integer;
     c:char;
 begin
@@ -434,12 +444,13 @@ end;
 
 {*------------------------------------------------------------------------*}
 
+{ List ZOO archive members. }
 procedure zoo_proc(var fp:file);
-var zoo:zoofilerec;
-    zoo_longname,zoo_dirname:astr;
-    numread:word;
-    i,method:integer;
-    namlen,dirlen:byte;
+var zoo:zoofilerec;  { Block transfer data }
+    zoo_longname,zoo_dirname:astr;  { Zoo longname text, Zoo dirname text }
+    numread:word;  { Bytes or records read }
+    i,method:integer;  { Compression method }
+    namlen,dirlen:byte;  { Stored name length }
 begin
   while (not aborted) do begin
     blockread(fp,zoo,56,numread);
@@ -492,9 +503,10 @@ end;
 
 {*------------------------------------------------------------------------*}
 
+{ List LZH archive members. }
 procedure lzh_proc(var fp:file);
-var lzh:lzhfilerec;
-    numread:word;
+var lzh:lzhfilerec;  { Block transfer data }
+    numread:word;  { Bytes or records read }
     i:integer;
     c:char;
 begin
@@ -535,14 +547,15 @@ begin
   end;
 end;
 
+{ List the contents of an archive. }
 procedure lfi(fn:astr);
-var fp:file;
-    dirinfo1:searchrec;
-    lzh:lzhfilerec;
-    temp,infile,filename,showfn:astr;
-    zoo_temp,zoo_tag:longint;
-    numread:word;
-    p,i,arctype,rcode:byte;
+var fp:file;  { Stream for infile }
+    dirinfo1:searchrec;  { DOS directory search result }
+    lzh:lzhfilerec;  { Record for lzh }
+    temp,infile,filename,showfn:astr;  { File binding, File name, Result of stripname }
+    zoo_temp,zoo_tag:longint;  { Block transfer data }
+    numread:word;  { Bytes or records read }
+    p,i,arctype,rcode:byte;  { Archive format, Process exit status }
     c:char;
 begin
   fn:=sqoutsp(fn);
@@ -649,8 +662,9 @@ begin
   end;
 end;
 
+{ List archive members by file record number. }
 procedure lfin(rn:integer);
-var f:ulfrec;
+var f:ulfrec;  { File directory entry }
 begin
   seek(DirFile,rn); read(DirFile,f);
   if exist(memuboard.dlpath+f.filename) then
@@ -659,11 +673,12 @@ begin
     lfi(memuboard.ulpath+f.filename)
 end;
 
+{ Prompt for an archive to inspect. }
 procedure lfii;
-var f:ulfrec;
-    fn:astr;
-    rn:integer;
-    lastarc,lastgif,isgif:boolean;
+var f:ulfrec;  { File directory entry }
+    fn:astr;  { File name }
+    rn:integer;  { Record number }
+    lastarc,lastgif,isgif:boolean;  { Lastarc flag, Lastgif flag, GIF image detected }
 begin
   print(^M^J + fstring.viewline + ^M^J);
   prt('Filename: ');

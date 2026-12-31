@@ -1,3 +1,4 @@
+{ Caller preferences and account settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit cuser;
@@ -6,7 +7,7 @@ interface
 
 uses crt, dos, overlay, common;
 
-var callfromarea:integer;
+var callfromarea:integer;  { Calling area }
 
 procedure cstuff(which,how:byte; var user:userrec);
 
@@ -35,13 +36,15 @@ uses archive1, timefunc, user;
 ******************************************************************************)
 
 (*****************************************************************************)
+{ Present the caller's configuration options. }
 procedure cstuff(which,how:byte; var user:userrec);
-var done,done1:boolean;
-    try:integer;
-    fi:text;
+var done,done1:boolean;  { Loop exit flag }
+    try:integer;  { Attempt counter }
+    fi:text;  { Working text stream }
     s:astr;
     i,j:integer;
 
+  { Locate the selected area. }
   procedure findarea;
   var c:char;
   begin
@@ -58,6 +61,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Edit offline mail preferences. }
   Procedure ConfigureQWK;
   var s:string[3];
       bb:byte;
@@ -88,6 +92,7 @@ var done,done1:boolean;
   end;
 
 (*****************************************************************************)
+  { Edit address. }
   procedure doaddress;
   begin
     print('^1Enter your street address.');
@@ -103,6 +108,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Edit age. }
   procedure doage;
   var
     s:astr;
@@ -128,6 +134,7 @@ var done,done1:boolean;
   end;
 
 (*****************************************************************************)
+  { Edit the city and state. }
   procedure docitystate;
   var s,s1,s2:astr;
   begin
@@ -181,6 +188,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Edit account defaults. }
   procedure douserdef(x : byte);
   begin
     if fstring.userdefques[x] = '' then
@@ -201,10 +209,11 @@ var done,done1:boolean;
   end;
 
 (*****************************************************************************)
+  { Edit name. }
   procedure doname;
   var i:integer;
       s1,s2:astr;
-      sr:useridxrec;
+      sr:useridxrec;  { User lookup entry }
   begin
     if (how = 1) then
       if (General.Allowalias) and (IEMSIRec.Handle <> '') then
@@ -293,6 +302,7 @@ var done,done1:boolean;
   end;
 
 (*****************************************************************************)
+  { Edit phone. }
   procedure dophone;
   begin
     case how of
@@ -324,11 +334,12 @@ var done,done1:boolean;
   end;
 
 (*****************************************************************************)
+  { Change the caller's password. }
   procedure dopw;
   var
     s:string[20];
     s2:string[20];
-    op:longint;
+    op:longint;  { Operation code }
   begin
     if (how = 1) and (IEMSIRec.pw <> '') then
       begin
@@ -396,6 +407,7 @@ var done,done1:boolean;
   end;
 
 (*****************************************************************************)
+  { Edit the real name. }
   procedure dorealname;
   begin
     if (how=1) then
@@ -453,6 +465,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Edit screen settings. }
   procedure doscreen;
   var
     bb:byte;
@@ -471,6 +484,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Edit sex. }
   procedure dosex;
   var c:char;
   begin
@@ -488,9 +502,10 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Edit the postal code. }
   procedure dozipcode;
   var
-    abortable:boolean;
+    abortable:boolean;  { Argument to inputformatted }
   begin
     if how=3 then
       begin
@@ -529,8 +544,9 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Set the mail forwarding destination. }
   procedure forwardmail;
-  var u:userrec;
+  var u:userrec;  { Caller account }
       s:astr;
       i:integer;
       b:boolean;
@@ -563,6 +579,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Configure the caller's mailbox. }
   procedure mailbox;
   begin
     if (nomail in user.flags) then begin
@@ -591,6 +608,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Toggle ANSI display. }
   procedure tog_ansi;
   var c:char;
   begin
@@ -636,6 +654,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Toggle color. }
   procedure tog_color;
   begin
     if (color in user.flags) then begin
@@ -650,6 +669,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Toggle output pauses. }
   procedure tog_pause;
   begin
     if (pause in user.flags) then begin
@@ -664,6 +684,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Toggle the message editor. }
   procedure tog_editor;
   begin
     done1:=TRUE;
@@ -683,6 +704,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Toggle the input mode. }
   procedure tog_input;
   begin
     if (hotkey in user.flags) then begin
@@ -697,6 +719,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Toggle screen clearing between messages. }
   procedure tog_clsmsg;
   begin
     if (clsmsg in user.sflags) then begin
@@ -711,6 +734,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Toggle expert mode. }
   procedure tog_expert;
   begin
     if (novice in user.flags) then begin
@@ -727,10 +751,11 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Edit the caller's color selections. }
   procedure chcolors;
   var
-    AScheme:SchemeRec;
-    i,Onlin:integer;
+    AScheme:SchemeRec;  { Display color scheme }
+    i,Onlin:integer;  { Caller online status }
   begin
     reset(SchemeFile);
     cls;
@@ -766,6 +791,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Check whether to pause output. }
   procedure checkwantpause;
   begin
     dyny:=TRUE;
@@ -782,6 +808,7 @@ var done,done1:boolean;
 
 
 (*****************************************************************************)
+  { Handle the wrapping option. }
   procedure ww(www:integer);
   begin
     nl;

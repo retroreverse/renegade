@@ -1,3 +1,4 @@
+{ Modem and operating schedule settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - Modem Configuration }
@@ -22,19 +23,22 @@ uses cuser, sysop2k;
 const
   aresure='Are you sure this is what you want? ';
 
+{ Check the selected configuration option. }
 function wantit:boolean;
 begin
   nl; wantit:=pynq(aresure);
 end;
 
+{ Handle an unchanged setting. }
 procedure noch;
 begin
   print('No change.');
 end;
 
+{ Edit a modem command. }
 procedure newmodemstring(var vs:astr; what:astr; len:integer);
 var
-  changed:boolean;
+  changed:boolean;  { Unsaved edits }
 begin
   print('^1Current modem '+what+' string: "'+ vs +'"'^M^J);
   print('Use: "|" for a carriage return');
@@ -51,14 +55,16 @@ begin
     noch;
 end;
 
+{ Edit modem commands and connection settings. }
 procedure pomodem;
 var s:string[80];
-    i,c1,c2,cc:integer;
+    i,c1,c2,cc:integer;  { Command character }
     c:char;
     done,
-    Changed:boolean;
-    f:file of linerec;
+    Changed:boolean;  { Unsaved edits }
+    f:file of linerec;  { File of line records }
 
+  { Identify the configured baud rate. }
   function WhichBaud(i:integer):string;
   begin
     case i of

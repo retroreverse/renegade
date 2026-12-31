@@ -1,3 +1,4 @@
+{ Menu loading and command dispatch. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O-,R-,S+,V-}
 
 {  Main menu handling routines }
@@ -25,9 +26,10 @@ Uses
   Archive2, Archive3, TimeBank, Bulletin, User,     Automsg,
   CUser,    Doors,    Menus2,   Menus3,   offline,  vote,     File3;
 
+{ Load the menu definition. }
 Procedure readin2;
 var s:string[20];
-    nacc:boolean;
+    nacc:boolean;  { Access denied }
 begin
   readin;
   nacc:=FALSE;
@@ -65,18 +67,20 @@ begin
   end;
 end;
 
+{ Check the forced menu level. }
 procedure checkforcelevel;
 begin
   if (chelplevel<menur.forcehelplevel) then chelplevel:=menur.forcehelplevel;
 end;
 
+{ Read the caller's menu choice. }
 procedure getcmd(var s:astr);
 var
-  s1,ss,oss,shas0,shas1:astr;
+  s1,ss,oss,shas0,shas1:astr;  { Shas0 text, Shas1 text }
   i:integer;
   c:char;
-  oldco:byte;
-  gotcmd,has0,has1,has2:boolean;
+  oldco:byte;  { Saved curco }
+  gotcmd,has0,has1,has2:boolean;  { Command selected, Has0 flag, Has1 flag, Has2 flag }
 begin
   s:='';
   if (buf<>'') then
@@ -276,12 +280,13 @@ begin
     end;
 end;
 
+{ Run the menu command loop. }
 procedure mainmenuhandle(var cmd:astr);
 var
-  newarea:integer;
+  newarea:integer;  { Selected destination area }
   i:integer;
-  done:boolean;
-  newmenucmd:astr;
+  done:boolean;  { Loop exit flag }
+  newmenucmd:astr;  { Pending menu command }
 begin
   tleft;
 
@@ -367,8 +372,9 @@ begin
   end;
 end;
 
+{ Dispatch a selected menu command. }
 procedure fcmd(cmd:astr; var i:integer; noc:integer; var cmdexists,cmdnothid:boolean);
-var done:boolean;
+var done:boolean;  { Loop exit flag }
 begin
   done:=FALSE;
   repeat
@@ -389,8 +395,9 @@ begin
   if (i > noc) then i:=0;
 end;
 
+{ Run the menu command loop. }
 procedure domenuexec(cmd:astr; var newmenucmd:astr);
-var cmdacs,cmdnothid,cmdexists,done:boolean;
+var cmdacs,cmdnothid,cmdexists,done:boolean;  { Command access condition, Command visible to caller, Matching command present, Loop exit flag }
     i:integer;
 
 begin
@@ -419,13 +426,15 @@ begin
       end;
 end;
 
+{ Dispatch a selected menu command. }
 procedure domenucommand(var done:boolean; cmd:astr; var newmenucmd:astr);
-var mheader:mheaderrec;
+var mheader:mheaderrec;  { Message header }
     cms,s:astr;
     i:integer;
     c1,c2,c:char;
-    b,nocmd:boolean;
+    b,nocmd:boolean;  { No command selected }
 
+  { Handle a semicolon command sequence. }
   function semicmd(x:integer):string;
   var s:astr;
       i,p:byte;

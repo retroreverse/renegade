@@ -1,3 +1,4 @@
+{ Caller credit settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - Credit system config }
@@ -12,9 +13,10 @@ procedure pocreditconfig;
 
 implementation
 
+{ Configure caller credits. }
 procedure pocreditconfig;
 var c:char;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
     s:string[5];
     i:integer;
 begin

@@ -1,3 +1,4 @@
+{ Sysop status display and serial port control. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S-,V-}
 
 unit common2;
@@ -136,6 +137,7 @@ implementation
 
 uses common1, common3, timefunc, syschat;
 
+{ Scroll the text window through the BIOS. }
 procedure BiosScroll(up:boolean); assembler;
 asm
   mov cx, 0
@@ -153,6 +155,7 @@ asm
   int 10h
 end;
 
+{ Display the caller's restriction flags. }
 procedure cpr(c1,c2:byte);
 var
   r:uflags;
@@ -167,6 +170,7 @@ begin
   end;
 end;
 
+{ Erase the console status panel. }
 procedure clear_status_box;
 begin
   if General.IsTopWindow then
@@ -179,9 +183,10 @@ end;
 
 procedure changeuserdatawindow; forward;
 
+{ Switch the visible status window. }
 procedure ToggleWindow(ShowIt:boolean);
 var
-  SaveX, SaveY, Z:integer;
+  SaveX, SaveY, Z:integer;  { Saved cursor position }
 begin
   SaveX := WhereX;
   SaveY := WhereY;
@@ -219,12 +224,13 @@ begin
   textattr := z;
 end;
 
+{ Show session information on the console. }
 procedure status_screen(WhichScreen:byte; Message:astr; OneKey:boolean; var Answer:astr);
 var
-  FirstRow, SecondRow, SaveX, SaveY, SaveA:byte;
+  FirstRow, SecondRow, SaveX, SaveY, SaveA:byte;  { Result of MaxDisplayRows, Result of FirstRow, Saved cursor position, Saved TextAttr }
   c:char;
-  u:userrec;
-  OldScreen:boolean;
+  u:userrec;  { Caller account }
+  OldScreen:boolean;  { Saved General.WindowOn }
 
 begin
   if ((inwfcmenu or (not General.WindowOn)) and (WhichScreen < 99)) or
@@ -447,6 +453,7 @@ begin
   TextAttr := SaveA;
 end;
 
+{ Refresh the local console display. }
 procedure refresh_screen;
 var
   s:string[1];
@@ -454,8 +461,10 @@ begin
   status_screen(General.CurWindow,'',FALSE,s);
 end;
 
+{ Initialize the communications port. }
 procedure initport;
 
+  { Check for an installed communications driver. }
   function driverinstalled:word; assembler;
   asm
     mov ah, 5
@@ -513,12 +522,13 @@ begin
 end;
 
 
+{ Process local sysop hotkeys. }
 procedure skey1(var c:char);
 var s:string;
     i:integer;
-    SaveX,SaveY,z,RetCode:byte;
+    SaveX,SaveY,z,RetCode:byte;  { Saved cursor position, Command exit status }
     t:longint;
-    cc:char;
+    cc:char;  { Command character }
     b:boolean;
 
 begin
@@ -814,9 +824,10 @@ begin
   textattr:=z;
 end;
 
+{ Refresh the local console display. }
 procedure update_screen(LoggedOn:boolean);
 var
-  hf:file of historyrec;
+  hf:file of historyrec;  { File of history records }
   i:integer;
 begin
   assign(hf,General.DataPath+'HISTORY.DAT');
@@ -859,8 +870,9 @@ begin
   LastError:=IOResult;
 end;
 
+{ Write general settings to disk. }
 procedure savegeneral(x:boolean);
-var generalf:file of generalrec;
+var generalf:file of generalrec;  { File of general records }
     i,j:byte;
     b,b2:boolean;
 begin
@@ -885,20 +897,23 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Set a user access flag. }
 procedure setacch(c:char; b:boolean; var u:userrec);
 begin
   if (b) then if (not (tacch(c) in u.flags)) then acch(c,u);
   if (not b) then if (tacch(c) in u.flags) then acch(c,u);
 end;
 
+{ Format a right-aligned text field. }
 function mrnn(i,l:integer):string;
 begin
   mrnn:=mrn(cstr(i),l);
 end;
 
+{ Check the remaining session time. }
 procedure tleft;
 var
-  sx,sy,sz:integer;
+  sx,sy,sz:integer;  { Saved cursor position, Data length }
 begin
   if TimedOut or TimeLock then exit;
   sz := curco;
@@ -964,6 +979,7 @@ begin
     end;
 end;
 
+{ Position the cursor for a status field. }
 procedure gp(i,j:integer);
 var x:byte;
 begin
@@ -977,20 +993,23 @@ begin
   if (i>0) then gotoxy(wherex+x,wherey);
 end;
 
+{ Switch the user information panel. }
 procedure changeuserdatawindow;
 var
     s:string[39];
-    oo,i,oldsl,savsl,savdsl:integer;
+    oo,i,oldsl,savsl,savdsl:integer;  { Saved sl, Saved dsl }
     c:char;
-    sx,sy,ta:byte;
-    done,done1:boolean;
+    sx,sy,ta:byte;  { Saved cursor position }
+    done,done1:boolean;  { Loop exit flag }
 
+  { Toggle an access restriction. }
   procedure ar_tog(c:char);
   begin
     if (c in thisuser.ar) then thisuser.ar:=thisuser.ar-[c]
       else thisuser.ar:=thisuser.ar+[c];
   end;
 
+  { Display status details. }
   procedure shd(i:integer; b:boolean);
   var j:byte;
       c:char;
@@ -1042,6 +1061,7 @@ var
     end;
   end;
 
+  { Draw the data window. }
   procedure ddwind;
   var i:byte;
       c:char;

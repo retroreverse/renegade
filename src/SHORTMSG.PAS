@@ -1,3 +1,4 @@
+{ Short messages between callers. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit ShortMsg;
@@ -11,8 +12,9 @@ procedure ssm(dest:integer; s:astr);
 
 implementation
 
+{ Send a short message. }
 procedure ssm(dest:integer; s:astr);
-var u:userrec;
+var u:userrec;  { Caller account }
     x:smr;
 begin
   if (dest > 0) and (dest <= MaxUsers) then
@@ -31,6 +33,7 @@ begin
     end;
 end;
 
+{ Read pending short messages. }
 procedure rsm;
 var x:smr;
     i:integer;

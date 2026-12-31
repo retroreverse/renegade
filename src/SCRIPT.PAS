@@ -1,3 +1,4 @@
+{ Script execution and response handling. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Script system. }
@@ -16,12 +17,14 @@ implementation
 
 uses doors, user;
 
+{ Process a questionnaire. }
 procedure readq(filen:astr);
-var infile,outfile,outfile1:text;
-    outp,lin,s,mult,got,lastinp,ps,ns,es,infilename,outfilename:astr;
+var infile,outfile,outfile1:text;  { Working text stream, Output filename }
+    outp,lin,s,mult,got,lastinp,ps,ns,es,infilename,outfilename:astr;  { Outp text, Mult text, Previous response, Source path, Destination path }
     i,x:integer;
     c:char;
 
+  { Jump to a script label. }
   procedure gotolabel(got:astr);
   var s:astr;
     x:byte;
@@ -33,10 +36,11 @@ var infile,outfile,outfile1:text;
     until (eof(infile)) or (allcaps(s)=got);
   end;
 
+  { Write responses to a file. }
   procedure dumptofile;
   var
     WriteOut:boolean; { goes to false when passing OLD infoform }
-    NewOutFile:text;
+    NewOutFile:text;  { Stream for General.MiscPath }
   begin
       { output answers to *.ASW file, and delete temporary file }
     assign(NewOutFile, General.MiscPath + 'INF' + cstr(Node) + '.TMP');
@@ -294,13 +298,15 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Read questionnaire responses. }
 procedure readasw(usern:integer; fn:astr);
-var qf:text;
-    user:userrec;
+var qf:text;  { Working text stream }
+    user:userrec;  { Caller account }
     qs,ps,ns,es:astr;
     i:integer;
-    userfound:boolean;
+    userfound:boolean;  { Account located }
 
+  { Check for an exact response match. }
   procedure exactmatch;
   begin
     reset(qf);
@@ -361,9 +367,10 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Read questionnaire responses. }
 procedure readasw1(fn:astr);
-var ps,ns,es:astr;
-    usern:integer;
+var ps,ns,es:astr;  { Path component }
+    usern:integer;  { Account number }
 begin
   if (fn='') then begin
     prt('Enter filename: '); mpl(8); input(fn,8);

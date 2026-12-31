@@ -1,3 +1,4 @@
+{ File area browsing and selection. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file11;
@@ -7,8 +8,8 @@ interface
 uses crt, dos, overlay, myio, common;
 
 var
-  lines:byte;
-  lasttop:integer;
+  lines:byte;  { Display line count }
+  lasttop:integer;  { Previous first visible entry }
 
 function cansee(f:ulfrec):boolean;
 procedure display_board_name;
@@ -28,10 +29,11 @@ implementation
 uses file0, file1, file10, arcview, multnode, menus, menus2;
 
 
+{ Pause the file listing. }
 procedure pause_files;
 var t:byte;
-    done,obnp,cmdnothid,cmdexists:boolean;
-    old_menu, cmd, newmenucmd:astr;
+    done,obnp,cmdnothid,cmdexists:boolean;  { Loop exit flag, Obnp flag, Command visible to caller, Matching command present }
+    old_menu, cmd, newmenucmd:astr;  { Saved curmenu, Command text, Pending menu command }
     i,j:integer;
 begin
   lil := 0;
@@ -108,11 +110,13 @@ begin
   newmenutoload := TRUE;
 end;
 
+{ Check whether this caller may see the file. }
 function cansee(f:ulfrec):boolean;
 begin
   cansee:=(not (notval in f.filestat)) or (usernum = f.owner) or (aacs(general.seeunval));
 end;
 
+{ Write file information to the listing. }
 procedure output_file_stuff(s:astr);
 begin
   if (textrec(newfilesf).mode = fmOutput) then
@@ -124,6 +128,7 @@ begin
     printacr(s);
 end;
 
+{ Display the file area heading. }
 procedure display_board_name;
 var s:astr;
 begin
@@ -148,13 +153,15 @@ begin
   bnp := TRUE;
 end;
 
+{ Render one file entry. }
 procedure display_file(ts:astr; f:ulfrec; NormalPause:boolean);
 var s,dd:astr;
-    v:verbrec;
+    v:verbrec;  { Extended file description }
     li:longint;
     i:integer;
-    vfo:boolean;
+    vfo:boolean;  { Extended description file was open }
 
+  { Return the file size. }
   function fsize:astr;
   var s:string[40];
   begin
@@ -187,6 +194,7 @@ var s,dd:astr;
           if not (not general.filecreditratio) then fsize:=mln(s,13) else fsize:=s;
   end;
 
+  { Replace a matching substring. }
   function substone(iscaps:boolean; src,old,new:astr):astr;
   var p:integer;
   begin
@@ -280,12 +288,13 @@ begin
              ' this file to receive credit for it');
 end;
 
+{ Search the selected file area. }
 function searchb(b:integer; fn:astr):boolean;
 var
-  f:ulfrec;
-  oldboard,rn,orn:integer;
+  f:ulfrec;  { File directory entry }
+  oldboard,rn,orn:integer;  { Previous selection to restore, Record number, Original record number }
   x:byte;
-  found:boolean;
+  found:boolean;  { Match located }
 begin
   searchb := FALSE;
   oldboard:=fileboard;
@@ -330,10 +339,11 @@ begin
   fileboard:=oldboard;
 end;
 
+{ Search for matching records. }
 procedure search;
-var fn:astr;
-    bn:integer;
-    oldconfsystem:boolean;
+var fn:astr;  { File name }
+    bn:integer;  { Board number }
+    oldconfsystem:boolean;  { Saved confsystem }
 begin
   print(^M^J + fstring.searchline);
   gfn(fn);
@@ -363,6 +373,7 @@ begin
     end;
 end;
 
+{ Display matching file directory entries. }
 procedure listfiles(fn:astr);
 begin
   if (fn = '') then
@@ -375,11 +386,12 @@ begin
   searchb(fileboard,fn);
 end;
 
+{ Search the selected file area. }
 function searchbd(b:integer; ts:astr; var found:boolean):boolean;
-var oldboard,orn,rn,i:integer;
-    f:ulfrec;
-    ok,vfo:boolean;
-    v:verbrec;
+var oldboard,orn,rn,i:integer;  { Previous selection to restore, Original record number, Record number }
+    f:ulfrec;  { File directory entry }
+    ok,vfo:boolean;  { Operation succeeded, Extended description file was open }
+    v:verbrec;  { Extended file description }
 begin
   searchbd := FALSE;
   oldboard:=fileboard;
@@ -441,10 +453,11 @@ begin
   fileboard:=oldboard;
 end;
 
+{ Search file descriptions. }
 procedure searchd;
 var s:astr;
-    bn:integer;
-    oldconfsystem,found:boolean;
+    bn:integer;  { Board number }
+    oldconfsystem,found:boolean;  { Saved confsystem, Match located }
 begin
   found:=FALSE;
   print(^M^J + fstring.findline1 + ^M^J);
@@ -488,10 +501,11 @@ begin
     print (^M^J'No matching files.');
 end;
 
+{ Scan for files added since the last check. }
 procedure newfiles(b:integer);
-var f:ulfrec;
-    oldboard,rn,orn:integer;
-    anyshown:boolean;
+var f:ulfrec;  { File directory entry }
+    oldboard,rn,orn:integer;  { Previous selection to restore, Record number, Original record number }
+    anyshown:boolean;  { At least one entry displayed }
 begin
   oldboard:=fileboard;
   anyshown:=FALSE;
@@ -537,9 +551,10 @@ begin
   fileboard:=oldboard;
 end;
 
+{ Scan for files added since the last check. }
 procedure gnfiles;
 var
-  oldboard:integer;
+  oldboard:integer;  { Previous selection to restore }
   x:integer;
 begin
   oldboard := fileboard;
@@ -567,6 +582,7 @@ begin
   close(DirFile);
 end;
 
+{ Scan for files added since the last check. }
 procedure nf(mstr:astr);
 begin
   if (mstr='C') then newfiles(fileboard)
@@ -584,6 +600,7 @@ begin
   end;
 end;
 
+{ Switch the active file area. }
 procedure fbasechange(var done:boolean; mstr:astr);
 var s:astr;
     i:integer;
@@ -648,6 +665,7 @@ begin
   end;
 end;
 
+{ Prepare a temporary directory. }
 procedure createtempdir;
 var s:astr;
     i:integer;

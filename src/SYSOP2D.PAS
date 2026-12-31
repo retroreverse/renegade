@@ -1,3 +1,4 @@
+{ General system settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - System Variables }
@@ -12,13 +13,15 @@ procedure pogenvar;
 
 implementation
 
+{ Edit general BBS settings. }
 procedure pogenvar;
 var c:char;
     i:integer;
     bbb:byte;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
     s:astr;
 
+  { List keyboard macros. }
   procedure listmac(s:astr;x:byte);
   var i:integer;
       ss:astr;
@@ -33,6 +36,7 @@ var c:char;
     prompt(mln(ss,x) + '^5"');
   end;
 
+  { Edit the keyboard macros. }
   procedure mmacroo(mn:byte);
   var c:char;
       n:byte;

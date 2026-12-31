@@ -1,3 +1,4 @@
+{ Automatic validation commands. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Menu command execution routines. }
@@ -12,9 +13,10 @@ procedure autovalidationcmd(pw:astr;level:char);
 
 implementation
 
+{ Apply automatic validation from a menu command. }
 procedure autovalidationcmd(pw:astr;level:char);
 var s:astr;
-    ok:boolean;
+    ok:boolean;  { Operation succeeded }
 begin
   nl;
   if (thisuser.sl=general.validation[level].newsl) and

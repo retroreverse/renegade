@@ -1,3 +1,4 @@
+{ File area editor. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { SysOp functions: File base editor }
@@ -16,15 +17,17 @@ implementation
 
 uses file0, file2, sysop1, sysop8;
 
-var zc:integer;
+var zc:integer;  { File area index during reordering }
 
+{ Edit file areas. }
 procedure dlboardedit;
-var i1,ii,culb,i2:integer;
+var i1,ii,culb,i2:integer;  { Current file area }
     c:char;
     s0:astr;
-    f:file;
-    done:boolean;
+    f:file;  { Working binary file }
+    done:boolean;  { Loop exit flag }
 
+  { Delete an area definition. }
   procedure dlbed(x:integer);
   var
     i,j:integer;
@@ -45,10 +48,12 @@ var i1,ii,culb,i2:integer;
     Lasterror := IOResult;
   end;
 
+  { Insert an area definition. }
   procedure dlbei(x:integer);
   var s:string[40];
       i,j,k,l,q:integer;
 
+    { Read the selected board. }
     procedure getboard;
     begin
       fillchar(memuboard, sizeof(memuboard),0);
@@ -101,8 +106,9 @@ var i1,ii,culb,i2:integer;
     Lasterror := IOResult;
   end;
 
+  { Move an area in the list. }
   procedure dlbep(x,y:integer);
-  var tempuboard:ulrec;
+  var tempuboard:ulrec;  { File area settings }
       i,j,k:integer;
   begin
     reset(FBasesFile);
@@ -124,6 +130,7 @@ var i1,ii,culb,i2:integer;
     Lasterror := IOResult;
   end;
 
+  { Format the selected flag state. }
   function flagstate(fb:ulrec):astr;
   var s:astr;
   begin
@@ -141,6 +148,7 @@ var i1,ii,culb,i2:integer;
     flagstate:=s;
   end;
 
+  { Read file area details. }
   procedure getdirspec(var s:astr);
   begin
     with memuboard do
@@ -150,14 +158,15 @@ var i1,ii,culb,i2:integer;
         s:=fexpand(general.datapath+filename+'.DIR');
   end;
 
+  { Modify the selected area. }
   procedure dlbem;
-  var f:file;
-      dirinfo:searchrec;
-      xloaded,i,ii:integer;
+  var f:file;  { Working binary file }
+      dirinfo:searchrec;  { DOS directory search result }
+      xloaded,i,ii:integer;  { Loaded entry number }
       c:char;
       s,s1,s2:astr;
       b:byte;
-      changed,nospace,ok:boolean;
+      changed,nospace,ok:boolean;  { Unsaved edits, Insufficient space, Operation succeeded }
 
   begin
     reset(FBasesFile);
@@ -374,6 +383,7 @@ var i1,ii,culb,i2:integer;
     Lasterror := IOResult;
   end;
 
+  { Edit an individual area setting. }
   procedure dlbepi;
   var i,j:integer;
   begin
@@ -389,11 +399,13 @@ var i1,ii,culb,i2:integer;
     end;
   end;
 
+  { Label active entries. }
   function rnr(b:boolean):astr;
   begin
     if b then rnr:='Active' else rnr:='';
   end;
 
+  { Select the archive type. }
   function atyp(i:integer):astr;
   begin
     if i in [1..6] then atyp:=mln(cstr(i)+'-'+general.filearcinfo[i].ext,5)

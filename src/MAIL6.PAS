@@ -1,3 +1,4 @@
+{ Message moves and base maintenance. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit mail6;
@@ -16,14 +17,15 @@ implementation
 
 uses mail0, mail1, mail7, msgpack, sysop3;
 
+{ Edit a stored message. }
 procedure editmessage(var i:longint);
-var t:text;
-		f:file;
-		mheader:mheaderrec;
+var t:text;  { Stream for fname }
+		f:file;  { Stream for fname }
+		mheader:mheaderrec;  { Message header }
 		s:string;
-		fname:string[12];
-		dfdt1,dfdt2,totload:longint;
-		oldfileattach:byte;
+		fname:string[12];  { File name }
+		dfdt1,dfdt2,totload:longint;  { Argument to getftime, Total entries loaded }
+		oldfileattach:byte;  { Saved mheader.fileattached }
 begin
 
 	loadheader(i,mheader);
@@ -91,14 +93,15 @@ begin
 	kill(fname);
 end;
 
+{ Move a message to another area. }
 procedure movemsg(x:word);
-var f:file;
-		f2:file of mheaderrec;
-		mheader:mheaderrec;
+var f:file;  { Stream for general.msgpath }
+		f2:file of mheaderrec;  { File of mheader records }
+		mheader:mheaderrec;  { Message header }
 		s:astr;
-		totload:longint;
-		i,oldboard:integer;
-		done,oconf:boolean;
+		totload:longint;  { Total entries loaded }
+		i,oldboard:integer;  { Previous selection to restore }
+		done,oconf:boolean;  { Loop exit flag, Result of confsystem }
 begin
 	nl;
 	oconf := confsystem;
@@ -178,8 +181,9 @@ begin
 	if oconf then newcomptables;
 end;
 
+{ Show areas selected for packing. }
 procedure doshowpackbases;
-var tempboard:boardrec;
+var tempboard:boardrec;  { Message area settings }
 		i:integer;
 begin
 	TempPause := FALSE;
@@ -204,6 +208,7 @@ begin
 	lil:=0;
 end;
 
+{ Compact message storage. }
 procedure packmessagebases;
 begin
 	nl;
@@ -217,13 +222,14 @@ begin
 	end;
 end;
 
+{ Change the active message area. }
 procedure chbds;
 var
 	s:string[15];
 	First,
 	Last,
 	Temp:word;
-	oldconf:boolean;
+	oldconf:boolean;  { Previous selection to restore }
 begin
 	oldconf := confsystem;
 	confsystem := FALSE;

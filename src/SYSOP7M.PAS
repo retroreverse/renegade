@@ -1,3 +1,4 @@
+{ Menu and command editor. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Menu Editor }
@@ -14,6 +15,7 @@ implementation
 
 uses file9, menus2, sysop1;
 
+{ Modify a command. }
 procedure memm(scurmenu:astr; var menuchanged:boolean);
 var ii:integer;
     c:char;

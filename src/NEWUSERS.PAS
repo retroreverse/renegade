@@ -1,3 +1,4 @@
+{ New account registration. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Handle New Users }
@@ -22,13 +23,15 @@ implementation
 uses mail0, Email, Script, User, cuser, doors,
      archive1, menus, common;
 
+{ Collect initial registration details. }
 procedure p1;
 var c:char;
-    tries,t,i,j:integer;
-    old_menu, cmd, newmenucmd:astr;
-    atype,pw:astr;
-    cmdnothid,cmdexists,done,choseansi,chosecolor:boolean;
+    tries,t,i,j:integer;  { Attempt count }
+    old_menu, cmd, newmenucmd:astr;  { Saved menu, Command text, Pending menu command }
+    atype,pw:astr;  { Access password }
+    cmdnothid,cmdexists,done,choseansi,chosecolor:boolean;  { Loop control, cancellation and selection state }
 
+  { Display registration information. }
   procedure showstuff;
   begin
     if (general.newuserpw<>'') then begin
@@ -50,9 +53,10 @@ var c:char;
     printf('newuser');
   end;
 
+  { Process registration questions. }
   procedure doitall;
   var i:integer;
-      iANSI,iAVATAR:boolean;
+      iANSI,iAVATAR:boolean;  { I ansi flag, I avatar flag }
   begin
     with thisuser do begin
       usernum:=-1;
@@ -124,9 +128,10 @@ begin
   newmenutoload := TRUE;
 end;
 
+{ Complete the registration sequence. }
 procedure p2;
-var user:userrec;
-    IndexR:useridxrec;
+var user:userrec;  { Caller account }
+    IndexR:useridxrec;  { User lookup entry }
     i,j,k:integer;
 begin
   if (not hangup) then begin
@@ -227,13 +232,14 @@ begin
   end;
 end;
 
+{ Set up a new caller account. }
 procedure newuser;
 var
   i:integer;
-  mheader:mheaderrec;
-  letter:text;
+  mheader:mheaderrec;  { Message header }
+  letter:text;  { Stream for General.MiscPath }
   s:string;
-  u:userrec;
+  u:userrec;  { Caller account }
 begin
   mheader.status:=[];
   sl1('* New user logon');
@@ -282,6 +288,7 @@ begin
     end;
 end;
 
+{ Set up a new caller account. }
 procedure newuserinit;
 begin
   if (general.closedsystem) then begin

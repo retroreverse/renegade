@@ -1,3 +1,4 @@
+{ System configuration entries. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration Editor - Strings }
@@ -12,20 +13,23 @@ procedure postring;
 
 implementation
 
+{ Edit a configuration string. }
 procedure instring(p:astr; var v:astr; len:integer);
-var changed:boolean;
+var changed:boolean;  { Unsaved edits }
 begin
   print('Enter new "'+p+'" string:');
   inputmain(v, len, 'CI');
 end;
 
+{ Edit configurable prompt text. }
 procedure postring;
-var fstringf:file of fstringrec;
+var fstringf:file of fstringrec;  { File of fstring records }
     s,s2:string[80];
-    onpage:integer;
+    onpage:integer;  { Entries on this page }
     c:char;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 
+  { Display the available strings. }
   procedure showstrings;
   var
     i:integer;
@@ -122,6 +126,7 @@ var fstringf:file of fstringrec;
       mciallowed:=TRUE;
   end;
 
+  { Edit configurable prompt text. }
   procedure dostringstuff;
   begin
     case c of

@@ -1,3 +1,4 @@
+{ Archive commands and format conversion. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit archive1;
@@ -24,6 +25,7 @@ uses arcview, file0, file1, file2, file9, file11, execbat;
 const
   maxdoschrline=127;
 
+{ Extract matching members with the configured unpack command. }
 procedure arcdecomp(var ok:boolean; atype:byte; fn,fspec:astr);
 var i:byte;
 begin
@@ -37,6 +39,7 @@ begin
     sysoplog(fn+': Errors during de-compression');
 end;
 
+{ Pack the selected files with the configured archiver. }
 procedure arccomp(var ok:boolean; atype:byte; fn,fspec:astr);
 var i:byte;
 begin
@@ -53,6 +56,7 @@ begin
 
 end;
 
+{ Apply a configured comment to the archive. }
 procedure arccomment(var ok:boolean; atype:byte; cnum:integer; fn:astr);
 var b:boolean;
     i:byte;
@@ -69,6 +73,7 @@ begin
   end;
 end;
 
+{ Run the archiver test command and report success. }
 procedure arcintegritytest(var ok:boolean; atype:byte; fn:astr);
 var i:byte;
 begin
@@ -79,12 +84,13 @@ begin
   end;
 end;
 
+{ Repack the source archive in the target format. }
 procedure conva(var ok:boolean; otype,ntype:byte; ofn,nfn:astr);
-var f:file;
-    nofn,ps,ns:string[80];
-    es:string[3];
-    eq:boolean;
-    FileTime:longint;
+var f:file;  { Stream for ofn }
+    nofn,ps,ns:string[80];  { Argument to rename, Path component }
+    es:string[3];  { Path component }
+    eq:boolean;  { Comparison matched }
+    FileTime:longint;  { Packed DOS timestamp }
 begin
   star('Converting archive - stage one.');
   eq:=(otype=ntype);
@@ -124,8 +130,9 @@ begin
     kill(nofn);
 end;
 
+{ Identify the archive format. }
 function arctype(s:astr):byte;
-var atype:byte;
+var atype:byte;  { Archive format }
 
 begin
   atype:=1;
@@ -140,6 +147,7 @@ begin
   arctype:=atype;
 end;
 
+{ List configured archive formats. }
 procedure listarctypes;
 var i:byte;
     j:byte;
@@ -158,6 +166,7 @@ begin
   nl;
 end;
 
+{ Report an invalid archive selection. }
 procedure invarc;
 begin
   print('Unsupported archive format.'^M^J);
@@ -165,15 +174,16 @@ begin
   nl;
 end;
 
+{ Unpack selected members into temporary storage. }
 procedure extracttotemp;
-var fi:file of byte;
-    f:ulfrec;
-    s,fn,ps,ns,es:astr;
-    lng,numfiles,tsiz:longint;
-    rn:integer;
-    atype,i:byte;
+var fi:file of byte;  { File of byte records }
+    f:ulfrec;  { File directory entry }
+    s,fn,ps,ns,es:astr;  { File name, Path component }
+    lng,numfiles,tsiz:longint;  { Data length, File count, Transfer size }
+    rn:integer;  { Record number }
+    atype,i:byte;  { Archive format }
     c:char;
-    didsomething,done,ok,toextract,tocopy,nospace:boolean;
+    didsomething,done,ok,toextract,tocopy,nospace:boolean;  { Loop control, cancellation and selection state }
 
 begin
   didsomething:=FALSE;
@@ -346,16 +356,18 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Handle the caller's archive commands. }
 procedure userarchive;
-var fi:file of byte;
-    f:ulfrec;
-    s,s1,fn,savpath:astr;
-    gotpts,oldnumbatchfiles,oldfileboard:integer;
-    i,atype:byte;
+var fi:file of byte;  { File of byte records }
+    f:ulfrec;  { File directory entry }
+    s,s1,fn,savpath:astr;  { File name, Saved path }
+    gotpts,oldnumbatchfiles,oldfileboard:integer;  { Points awarded, Saved numbatchfiles, Previous selection to restore }
+    i,atype:byte;  { Archive format }
     c:char;
-    ok,done,savefilecreditratio:boolean;
-    su:ulrec;
+    ok,done,savefilecreditratio:boolean;  { Operation succeeded, Loop exit flag, Saved filecreditratio }
+    su:ulrec;  { File area settings }
 
+  { Check whether the requested member name is allowed. }
   function okname(s:astr):boolean;
   begin
     okname:=TRUE;

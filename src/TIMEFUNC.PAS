@@ -1,3 +1,4 @@
+{ Date packing and calendar conversions. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit timefunc;
@@ -39,12 +40,14 @@ function date2pd(sdate:string):longint;
 
 implementation
 
+{ Determine the length of February. }
 procedure february(var year:word);
 begin
   if (year mod 4 = 0) then SecondsPerMonth[2]:=29*86400
      else SecondsPerMonth[2]:=28*86400;
 end;
 
+{ Decode a packed date. }
 procedure PacktoDate(var t:datetime; s:longint);
 begin
   t.year:=1970;
@@ -75,6 +78,7 @@ begin
   t.sec:=word(s mod 60);
 end;
 
+{ Pack the date fields. }
 function DatetoPack(var t:datetime):longint;
 var n:word;
     s:longint;
@@ -108,31 +112,35 @@ begin
   DateToPack := s;
 end;
 
+{ Read the system date and time. }
 procedure getdatetime(var dt:datetime);
-var dow,hund:word;
+var dow,hund:word;  { Calendar fields, Clock fields }
 begin
   getdate(dt.year,dt.month,dt.day,dow);
   gettime(dt.hour,dt.min,dt.sec,hund);
 end;
 
+{ Read the system date and time. }
 function getpackdatetime:longint;
 var
-  dt:datetime;
+  dt:datetime;  { Date and time stamp }
 begin
   getdatetime(dt);
   getpackdatetime := datetopack(dt);
 end;
 
+{ Determine the weekday. }
 procedure getdayofweek(var dow:byte);
-var y,m,d,dd:word;
+var y,m,d,dd:word;  { Calendar fields }
 begin
   getdate(y,m,d,dd);
   dow:=dd;
 end;
 
+{ Decode a packed date. }
 function pd2date(pd:longint):string;
 var
-  dt:datetime;
+  dt:datetime;  { Date and time stamp }
   s:string[8];
   s2:string[2];
 begin
@@ -149,9 +157,10 @@ begin
   pd2date := s + '-' + s2;
 end;
 
+{ Pack the date fields. }
 function date2pd(sdate:string):longint;
 var
-  dt:datetime;
+  dt:datetime;  { Date and time stamp }
   Junk:integer;
 begin
   fillchar(dt,sizeof(dt),0);
@@ -170,11 +179,12 @@ begin
 end;
 
 
+{ Format a packed timestamp. }
 function pdt2dat(var pdt:longint; var dow:byte):string;
 var s,x:string[40];
-    dt:datetime;
+    dt:datetime;  { Date and time stamp }
     i:integer;
-    ispm:boolean;
+    ispm:boolean;  { Afternoon indicator }
 begin
   packtodate(dt,pdt);
   with dt do begin

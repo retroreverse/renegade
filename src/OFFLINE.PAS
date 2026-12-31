@@ -1,3 +1,4 @@
+{ Offline message packets and scan pointers. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S-,V-}
 
 unit offline;
@@ -17,8 +18,8 @@ uses file0, file2, file8, file11, archive1, mail0, mail1, mail5, execbat, nodeli
 type
   bsingle = array[0..3] of byte;
   ndxrec= record
-    pointer:bsingle;
-    conf:byte;
+    pointer:bsingle;  { Offline read position }
+    conf:byte;  { Conference number }
   end;
 
   qwkheaderec=
@@ -38,12 +39,13 @@ type
       crap:string[3];
     end;
 
+{ Manage offline read positions. }
 procedure messagepointers;
 var
   s:astr;
-  dt:datetime;
+  dt:datetime;  { Date and time stamp }
   x:word;
-  oldboard:word;
+  oldboard:word;  { Previous selection to restore }
   l:longint;
 begin
   print(^M^J'Enter oldest date for new msgs: '^M^J);
@@ -70,22 +72,24 @@ begin
   nl;
 end;
 
+{ Build and send an offline packet. }
 procedure downloadpacket;
-var msgfile:file;
-    t:text;
-    UseBoardNumber,availboards,i,cn,x,totload,newm,yourm,yourt:integer;
-    marker,lastk,tmsg,tnew:longint;
-    AutoLogoff,oldconf,dok,kabort,ok,nospace:boolean;
-    s,texts:string;
-    indexr:ndxrec;
-    ndxfile,pndxfile:file of ndxrec;
-    mheader:mheaderrec;
-    qwkheader:qwkheaderec;
-    tooktime,lastupdate:longint;
+var msgfile:file;  { Working binary file }
+    t:text;  { Working text stream }
+    UseBoardNumber,availboards,i,cn,x,totload,newm,yourm,yourt:integer;  { Area number for export, Accessible message areas, Total entries loaded, New message count, Personal message count, Personal mail total }
+    marker,lastk,tmsg,tnew:longint;  { Packet position, Previous packet size, Message totals }
+    AutoLogoff,oldconf,dok,kabort,ok,nospace:boolean;  { Loop control, cancellation and selection state }
+    s,texts:string;  { Message text blocks }
+    indexr:ndxrec;  { Record for indexr }
+    ndxfile,pndxfile:file of ndxrec;  { File of ndx records }
+    mheader:mheaderrec;  { Message header }
+    qwkheader:qwkheaderec;  { Offline message header }
+    tooktime,lastupdate:longint;  { Time charged for transfer, Previous update time }
     dt4:datetime;
-    OldActivity:byte;
+    OldActivity:byte;  { Previous selection to restore }
     Junk:char;
 
+  { Translate the internal message area number. }
   procedure real_to_msb (preal : real; var b : bsingle);
   var
     r : array [0 .. 5] of byte absolute preal;
@@ -94,6 +98,7 @@ var msgfile:file;
     move (r [3], b [0], 3);
   end;
 
+  { Remove exported private mail. }
   procedure kill_email;
   var
     i:word;
@@ -118,6 +123,7 @@ var msgfile:file;
     thisuser.waiting := 0;
   end;
 
+{ Refresh transfer progress. }
 procedure update_display;
 begin
   lastupdate:=timer;
@@ -126,6 +132,7 @@ begin
            '„' + mrn(cstr((filesize(msgfile) - lastk) div 1024) + 'k',8));
 end;
 
+{ Save new offline read positions. }
 procedure updatepointers;
 var i:integer;
 begin
@@ -609,20 +616,22 @@ begin
 end;
 
 
+{ Receive and process a reply packet. }
 procedure uploadpacket(Already:boolean);
-var ok,dok,kabort,addbatch:boolean;
-    f:file;
-    s,os:string;
-    qwkheader:qwkheaderec;
-    i,x,blocks:word;
-    oldboard:integer;
-    OldActivity,bt:byte;
-    mheader:mheaderrec;
-    tooktime:longint;
-    oldconf:boolean;
-    tempdate:longint;
-    u:userrec;
+var ok,dok,kabort,addbatch:boolean;  { Operation succeeded, Cancellation requested, Queue for batch transfer }
+    f:file;  { Working binary file }
+    s,os:string;  { Original string }
+    qwkheader:qwkheaderec;  { Offline message header }
+    i,x,blocks:word;  { Size in blocks }
+    oldboard:integer;  { Previous selection to restore }
+    OldActivity,bt:byte;  { Previous selection to restore }
+    mheader:mheaderrec;  { Message header }
+    tooktime:longint;  { Time charged for transfer }
+    oldconf:boolean;  { Previous selection to restore }
+    tempdate:longint;  { Date under comparison }
+    u:userrec;  { Caller account }
 
+    { Locate the packet message area. }
     function findbase(indexnumber:word): word;
     var
       j,k:integer;

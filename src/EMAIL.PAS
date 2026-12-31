@@ -1,3 +1,4 @@
+{ Private mail handling. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit email;
@@ -18,9 +19,10 @@ implementation
 
 uses mail0, mail1, mail6, sysop3, ShortMsg, Nodelist, User;
 
+{ Compose and send private mail. }
 procedure ssmail(var mstr:astr);
 var
-  mheader:mheaderrec;
+  mheader:mheaderrec;  { Message header }
 begin
   irt := '';
   mheader.status := [];
@@ -38,21 +40,24 @@ begin
     semail(value(mstr),mheader);
 end;
 
+{ Compose and send private mail. }
 procedure smail(massmail:boolean);
-var u,u2:userrec;
-    mheader:mheaderrec;
+var u,u2:userrec;  { Caller account }
+    mheader:mheaderrec;  { Message header }
     na:array[1..50] of word;
-    massacs,s:astr;
+    massacs,s:astr;  { Access filter for recipients }
     i,nac,x:integer;
-    stype:byte;
+    stype:byte;  { Search mode }
     c:char;
-    ok:boolean;
+    ok:boolean;  { Operation succeeded }
     Fee:word;
 
+  { Check the selected recipient. }
   procedure checkitout(var x:integer; showit:boolean);
   var i,ox:integer;
       b:boolean;
 
+    { Process a user note. }
     procedure unote(s:astr);
     begin
       if (showit) then
@@ -89,6 +94,7 @@ var u,u2:userrec;
       end;
   end;
 
+  { Deliver the composed letter. }
   procedure sendit(x:integer);
   begin
     checkitout(x,FALSE);
@@ -117,6 +123,7 @@ var u,u2:userrec;
     saveheader(himsg+1,mheader);
   end;
 
+  { Process the selected mail action. }
   procedure doit;
   var s:string[80];
       i,x:integer;
@@ -278,17 +285,19 @@ begin
   saveurec(thisuser, usernum);
 end;
 
+{ Compose and send private mail. }
 procedure semail(x:integer; replyheader:mheaderrec);
-var u:userrec;
-    mheader:mheaderrec;
-    fto:string[80];
+var u:userrec;  { Caller account }
+    mheader:mheaderrec;  { Message header }
+    fto:string[80];  { File recipient }
     i,t:integer;
     a:anontyp;
     s:astr;
-    b,ok:boolean;
-    xbread:word;
+    b,ok:boolean;  { Operation succeeded }
+    xbread:word;  { Loaded message board number }
     c:char;
 
+  { Report why the request cannot proceed. }
   procedure nope(s:astr);
   begin
     if ok then
@@ -420,10 +429,11 @@ begin
   saveurec(thisuser, usernum);
 end;
 
+{ Prepare a reply to the current letter. }
 procedure autoreply(replyheader:mheaderrec);
 var
   s:string[255];
-  Fee:word;
+  Fee:word;  { Argument to GetNetAddress }
   x:longint;
 begin
   if aacs(general.netmailacs) and not (netmail in replyheader.status) and
@@ -480,20 +490,22 @@ begin
     end;
 end;
 
+{ Present messages from the caller's mailbox. }
 procedure readmail;
-var u:userrec;
-    msgnum:array[1..255] of longint;
-    totload,tempptr:longint;
-    mheader:mheaderrec;
+var u:userrec;  { Caller account }
+    msgnum:array[1..255] of longint;  { Message number }
+    totload,tempptr:longint;  { Total entries loaded, Saved read position }
+    mheader:mheaderrec;  { Message header }
     s:string;
     s1:astr;
     i,j:integer;
-    OldActivity,snum,mnum:byte;
-    dt:datetime;
+    OldActivity,snum,mnum:byte;  { Previous selection to restore, Selection number, Message number }
+    dt:datetime;  { Date and time stamp }
     c:char;
-    b,done,dotitles,holdit,noreshow:boolean;
-    xbread:word;
+    b,done,dotitles,holdit,noreshow:boolean;  { Loop exit flag, Show message subjects, Holdit flag, Suppress refresh }
+    xbread:word;  { Loaded message board number }
 
+  { Remove the current letter. }
   procedure removecurrent;
   var
     j:byte;
@@ -507,6 +519,7 @@ var u:userrec;
       snum := mnum;
   end;
 
+  { Refresh the mail list. }
   procedure rescan;
   var
     i,q:integer;
@@ -846,13 +859,14 @@ begin
   initboard(xbread);
 end;
 
+{ Present messages from the caller's mailbox. }
 procedure mailr;
-var mheader:mheaderrec;
+var mheader:mheaderrec;  { Message header }
     j:integer;
     i:longint;
     c:char;
-    gonext,contlist:boolean;
-    u:userrec;
+    gonext,contlist:boolean;  { Advance to next entry, Continue listing }
+    u:userrec;  { Caller account }
 begin
   readingmail:=TRUE;
   contlist:=FALSE; gonext:=FALSE;
@@ -935,13 +949,14 @@ begin
   readingmail:=FALSE;
 end;
 
+{ Present messages from the caller's mailbox. }
 procedure showemail;
-var mheader:mheaderrec;
+var mheader:mheaderrec;  { Message header }
     i,j:longint;
     c:char;
-    done:boolean;
-    u:userrec;
-    anyfound:boolean;
+    done:boolean;  { Loop exit flag }
+    u:userrec;  { Caller account }
+    anyfound:boolean;  { At least one match }
 begin
   readingmail:=TRUE; done:=FALSE; abort := FALSE;
   nl;

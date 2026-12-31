@@ -1,3 +1,4 @@
+{ Message files, headers and read pointers. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit mail0;
@@ -23,6 +24,7 @@ implementation
 
 uses file0,sysop4, file8, file2, ShortMsg;
 
+{ Test whether the caller wrote this message. }
 function FromYou(var MessageHeader:mheaderrec) : boolean;
 begin
 	if (MessageHeader.From.UserNum = Usernum) or
@@ -34,6 +36,7 @@ begin
 		FromYou := FALSE;
 end;
 
+{ Test whether the message addresses this caller. }
 function ToYou(var MessageHeader:mheaderrec) : boolean;
 begin
 	if (MessageHeader.Mto.UserNum = Usernum) or
@@ -45,6 +48,7 @@ begin
 		ToYou := FALSE;
 end;
 
+{ Save message area changes. }
 procedure updateboard;
 var
 	fo:boolean;
@@ -79,10 +83,11 @@ begin
 		end;
 end;
 
+{ Select areas for new-message scans. }
 function ToggleNewScan:boolean;
 var
-	LastReadRecord:scanrec;
-	Index:integer;
+	LastReadRecord:scanrec;  { Area scan settings }
+	Index:integer;  { Current entry number }
 begin
 	reset(msgscnf);
 	Lasterror := IOResult;
@@ -111,10 +116,11 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Store the last-read position. }
 procedure SaveLastRead(LastReadDate:longint);
 var
-	LastReadRecord:scanrec;
-	Index:integer;
+	LastReadRecord:scanrec;  { Area scan settings }
+	Index:integer;  { Current entry number }
 begin
 	reset(msgscnf);
 	Lasterror := IOResult;
@@ -140,9 +146,10 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Fetch a message header. }
 procedure loadheader(x:word; var mhead:mheaderrec);
 var
-	fo:boolean;
+	fo:boolean;  { Result of filerec }
 begin
 	fo := filerec(msghdrf).mode <> fmclosed;
 	if not fo then
@@ -168,9 +175,10 @@ begin
 		close(msghdrf);
 end;
 
+{ Store a message header. }
 procedure saveheader(x:word; var mhead:mheaderrec);
 var
-	fo:boolean;
+	fo:boolean;  { Result of filerec }
 begin
 	fo := filerec(msghdrf).mode <> fmclosed;
 	if not fo then
@@ -198,9 +206,10 @@ begin
 		reset(msghdrf);
 end;
 
+{ Open the message area for use. }
 procedure initboard(x:integer); 	 { x=-1,0 = e-mail }
 var
-	LastReadRecord:scanrec;
+	LastReadRecord:scanrec;  { Area scan settings }
 begin
 	loadboard(x);
 
@@ -231,12 +240,13 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Export text for quoting. }
 procedure dumpquote(var mheader:mheaderrec);
-var t:text;
-		totload:integer;
+var t:text;  { Output text stream }
+		totload:integer;  { Total entries loaded }
 		s:string;
 		s1,s2:string[80];
-		dt:datetime;
+		dt:datetime;  { Date and time stamp }
 
 begin
 	if (mheader.textsize < 1) then exit;
@@ -312,12 +322,13 @@ begin
 end;
 
 
+{ Extract message text. }
 procedure extract(var x:longint);
-var t:text;
-		totload:word;
+var t:text;  { Output text stream }
+		totload:word;  { Total entries loaded }
 		s:string;
 		b:boolean;
-		mheader:mheaderrec;
+		mheader:mheaderrec;  { Message header }
 
 begin
 		 prt(^M^J'Extract filename: ');
@@ -380,9 +391,10 @@ begin
 	 Lasterror := IOResult;
 end;
 
+{ Format a message header line. }
 function headerline(var mhead:mheaderrec; mnum,tnum:word; line:byte):string;
 var
-	pub,seeanon:boolean;
+	pub,seeanon:boolean;  { Result of aacs }
 	s,s1:string;
 	i:byte;
 begin
@@ -524,14 +536,15 @@ end;
 
 { anum=actual, mnum=M#/t# <-displayed, tnum=m#/T# <- max? }
 
+{ Display messages and handle reader commands. }
 procedure readmsg(anum,mnum,tnum:word);
 var
-	mheader:mheaderrec;
+	mheader:mheaderrec;  { Message header }
 	s:string;
-	totload,i:word;
-	dok,kabort:boolean;
-	tooktime:longint;
-	f:file;
+	totload,i:word;  { Total entries loaded }
+	dok,kabort:boolean;  { Operation succeeded, Cancellation requested }
+	tooktime:longint;  { Time charged for transfer }
+	f:file;  { Working binary file }
 begin
 	allowabort := (CoSysOp) or not (mbforceread in memboard.mbstat);
 

@@ -1,3 +1,4 @@
+{ Display color schemes. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration Editor }
@@ -20,17 +21,19 @@ uses file11, file1, mail7, bulletin;
 
 
 
+{ Configure display colors. }
 procedure pocolors;
 var
   c:char;
   i,k:integer;
   s:astr;
-  xloaded:integer;
-  changed:boolean;
-  u:userrec;
+  xloaded:integer;  { Loaded entry number }
+  changed:boolean;  { Unsaved edits }
+  u:userrec;  { Caller account }
 
+  { Move a color scheme. }
   procedure posscheme(x,y:integer);
-  var tempscheme:schemerec;
+  var tempscheme:schemerec;  { Display color scheme }
       i,j,k:integer;
   begin
     k:=y; if (y>x) then dec(y);
@@ -50,6 +53,7 @@ var
     Lasterror := IOResult;
   end;
 
+    { Draw a sample of the selected colors. }
     function dt(n:integer):string;
     var
       s:string[50];
@@ -60,6 +64,7 @@ var
       dt:=s;
     end;
 
+    { Read a color selection. }
     function getcolor:byte;
     var
       j:byte;
@@ -85,6 +90,7 @@ var
       setc(7); prompt(^M^J'Example: '); setc(j); print(dt(j) + ^M^J);
       Getcolor := j;
     end;
+  { Reorder color schemes. }
   procedure positionscheme;
   var
     i,j:integer;
@@ -125,6 +131,7 @@ var
     Lasterror := IOResult;
   end;
 
+  { Add a color scheme. }
   procedure insertscheme(i:integer);
   var
     j:integer;
@@ -141,6 +148,7 @@ var
     Lasterror := IOResult;
   end;
 
+  { Remove a color scheme. }
   procedure deletescheme(i:integer);
   var
     j:integer;
@@ -157,6 +165,7 @@ var
     Lasterror := IOResult;
   end;
 
+  { Preview the color settings. }
   procedure showcolors;
   var
     j:integer;
@@ -169,17 +178,20 @@ var
     nl;
   end;
 
+  { Change the selected scheme. }
   procedure modifyscheme;
   var
     i,j:integer;
     c:char;
 
 
+    { Edit system display colors. }
     procedure systemcolors;
     var
       c:char;
       i,j:integer;
 
+      { List configurable color entries. }
       procedure liststf;
       var c:integer;
       begin
@@ -208,11 +220,12 @@ var
       until (c = 'Q') or (c = ^M) or (hangup);
     end;
 
+    { Edit colors for file listings. }
     procedure filecolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
       with Scheme do
@@ -269,11 +282,12 @@ var
       until (c = 'Q') or (c = ^M) or (hangup);
     end;
 
+    { Edit colors for messages. }
     procedure msgcolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
       with Scheme do
@@ -310,11 +324,12 @@ var
     end;
 
 
+    { Edit colors for file areas. }
     procedure fileareacolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
       with Scheme do
@@ -341,11 +356,12 @@ var
       until (c = 'Q') or (c = ^M) or (hangup);
     end;
 
+    { Edit colors for message areas. }
     procedure msgareacolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
       with Scheme do
@@ -372,11 +388,12 @@ var
       until (c = 'Q') or (c = ^M) or (hangup);
     end;
 
+    { Edit colors for the user list. }
     procedure userlistcolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
         cls;
@@ -410,11 +427,12 @@ var
       until (c = 'Q') or (c = ^M) or (hangup);
     end;
 
+    { Edit colors for node activity. }
     procedure nodeactivitycolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
         cls;
@@ -452,11 +470,12 @@ var
       until (c = 'Q') or (c = ^M) or (hangup);
     end;
 
+    { Edit colors for recent callers. }
     procedure lastcallerscolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
         abort := FALSE;
@@ -483,11 +502,12 @@ var
       until (c = 'Q') or (c = ^M) or (hangup);
     end;
 
+    { Edit colors for offline mail. }
     procedure qwkcolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
       with Scheme do  { starts at 115 }
@@ -529,11 +549,12 @@ var
       until (c = 'Q') or (c = ^M) or (hangup);
     end;
 
+    { Edit colors for private mail. }
     procedure emailcolors;
     var
       c:char;
       j:integer;
-      f:ulfrec;
+      f:ulfrec;  { File directory entry }
     begin
       repeat
       with Scheme do  { starts at 135 }

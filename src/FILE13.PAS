@@ -1,3 +1,4 @@
+{ File directory sorting. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file13;
@@ -9,17 +10,18 @@ uses crt, dos, overlay, myio, common;
 procedure sort;
 
 { 05-11 match: unit vars hoisted from implementation so TPC /GP publishes them }
-var totfils,totbases:longint;
-    pl:integer;
-    sortt:char;
+var totfils,totbases:longint;  { File count, Number of areas }
+    pl:integer;  { File record position or block count }
+    sortt:char;  { Sort order }
 
 implementation
 
 uses file0, file2;
 
+{ Order the file directory entries. }
 procedure sortdir;
 var S,I,J,Gap:integer;
-    f1,f2:ulfrec;
+    f1,f2:ulfrec;  { File directory entry }
 begin
   Gap := pl;
   repeat;
@@ -41,9 +43,10 @@ begin
     sysoplog('Error sorting files!');
 end;
 
+{ Order the file directory entries. }
 procedure sortfiles(b:integer);
 var
-  oldboard:integer;
+  oldboard:integer;  { Previous selection to restore }
 begin
   oldboard:=fileboard;
   if (fileboard<>b) then changefileboard(b);
@@ -62,10 +65,11 @@ begin
   fileboard:=oldboard;
 end;
 
+{ Order the file directory entries. }
 procedure sort;
 var
   i:integer;
-  global,oldconf:boolean;
+  global,oldconf:boolean;  { Apply across areas, Previous selection to restore }
 begin
   nl;
   if not sortfilesonly then

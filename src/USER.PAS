@@ -1,3 +1,4 @@
+{ User lookup, access flags and conferences. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { User related functions }
@@ -17,13 +18,15 @@ procedure InsertIndex(uname:astr;usernum:integer;IsReal,IsDeleted:boolean);
 
 implementation
 
+{ Switch conferences. }
 procedure changeconf(var v:str8);
 var
   c:char;
-  done:boolean;
+  done:boolean;  { Loop exit flag }
 
+  { Show accessible conferences. }
   procedure listconfs;
-  var i,onlin:byte;
+  var i,onlin:byte;  { Caller online status }
       s:string[100];
 
   begin
@@ -88,13 +91,14 @@ begin
   newcomptables;
 end;
 
+{ Look up a caller in the user file. }
 procedure finduserws(var x:integer);
-var user:userrec;
-    IndexR:useridxrec;
-    nn:astr;
+var user:userrec;  { Caller account }
+    IndexR:useridxrec;  { User lookup entry }
+    nn:astr;  { Field being edited }
     gg,j:integer;
     c:char;
-    done,asked:boolean;
+    done,asked:boolean;  { Loop exit flag, Asked flag }
 begin
   input(nn,36);
   if (nn='SYSOP') then nn:='1';
@@ -140,6 +144,7 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Modify restriction flags. }
 procedure changearflags(cms:astr);
 var
   c:char;
@@ -162,6 +167,7 @@ begin
   update_screen;
 end;
 
+{ Modify access flags. }
 procedure changeacflags(cms:astr);
 var
   c:char;
@@ -181,9 +187,10 @@ begin
   update_screen;
 end;
 
+{ Look up a caller in the user file. }
 procedure finduser(var usernum:integer);
-var user:userrec;
-    nn:astr;
+var user:userrec;  { Caller account }
+    nn:astr;  { Field being edited }
     ii:integer;
 begin
   usernum:=0;
@@ -233,13 +240,15 @@ begin
   end;
 end;
 
+{ Insert an account index entry. }
 procedure InsertIndex(Uname:astr; usernum:integer; IsReal, IsDeleted:boolean);
 var
-  IndexR:useridxrec;
-  Current:integer;
-  InsertAt:integer;
-  SFO,Done:boolean;
+  IndexR:useridxrec;  { User lookup entry }
+  Current:integer;  { Current selection }
+  InsertAt:integer;  { Insertion position }
+  SFO,Done:boolean;  { Short record file was open, Loop exit flag }
 
+  { Save the user index. }
   procedure WriteIndex;
   begin
     with IndexR do

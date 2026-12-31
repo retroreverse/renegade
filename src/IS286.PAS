@@ -1,3 +1,4 @@
+{ Processor detection. }
 unit is286;
 
 {$G-}
@@ -6,6 +7,7 @@ interface
 
 implementation
 
+{ Test for a 286 or later processor. }
 function a286or_better:boolean; assembler;
 asm
   pushf

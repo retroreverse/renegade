@@ -1,3 +1,4 @@
+{ Scheduled event editor. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Event Editor }
@@ -17,12 +18,14 @@ implementation
 
 uses sysop1;
 
+{ Edit scheduled events. }
 procedure eventedit;
-var evf:file of eventrec;
+var evf:file of eventrec;  { File of event records }
     i1,i2,ii:integer;
     c:char;
     s:astr;
 
+  { Format active days. }
   function dactiv(l:boolean; days:byte; b:boolean):astr;
   var s:astr;
       i,j:integer;
@@ -43,6 +46,7 @@ var evf:file of eventrec;
     dactiv:=s;
   end;
 
+  { Format the event schedule. }
   function schedt(l:boolean; c:char):astr;
   begin
     case c of
@@ -55,6 +59,7 @@ var evf:file of eventrec;
     end;
   end;
 
+  { Delete a scheduled event. }
   procedure eed(i:integer);
   var x:integer;
   begin
@@ -69,6 +74,7 @@ var evf:file of eventrec;
     Lasterror := IOResult;
   end;
 
+  { Insert a scheduled event. }
   procedure eei(i:integer);
   var x:integer;
   begin
@@ -98,12 +104,13 @@ var evf:file of eventrec;
     Lasterror := IOResult;
   end;
 
+  { Modify a scheduled event. }
   procedure eem;
   var ii,i,j:integer;
       c:char;
       s:astr;
       bb:byte;
-      changed:boolean;
+      changed:boolean;  { Unsaved edits }
   begin
     prt('Begin editing at which? (1-'+cstr(numevents)+') : '); inu(ii);
     c:=' ';
@@ -250,6 +257,7 @@ var evf:file of eventrec;
     Lasterror := IOResult;
   end;
 
+  { Reposition a scheduled event. }
   procedure eep;
   var i,j,k:integer;
   begin

@@ -1,3 +1,4 @@
+{ Swapping and external program execution. }
 {============================================================================}
 { (c) Copyright 1991 Ralf Brown    All Rights Reserved			     }
 { This file is part of the SPAWNO package and may be redistributed as a part }

@@ -1,3 +1,4 @@
+{ Bulletins, caller lists and new files. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Bulletin related functions }
@@ -18,9 +19,10 @@ implementation
 
 uses timefunc;
 
+{ Offer the bulletin list and display selected entries. }
 procedure bulletins(par:astr);
 var
-  main,subs,s:astr;
+  main,subs,s:astr;  { Argument to printf, Subs text }
   i:integer;
 begin
   nl;
@@ -51,10 +53,11 @@ begin
     until (s='Q') or (hangup);
 end;
 
+{ Scan for files added since the last check. }
 function newfiles(spec:astr; var whichones:astr):boolean;
 var
-  dt:datetime;
-  Found:boolean;
+  dt:datetime;  { Date and time stamp }
+  Found:boolean;  { Match located }
 begin
   findfirst(spec,anyfile,dirinfo);
   whichones := '';
@@ -81,11 +84,12 @@ begin
 end;
 
 { The phone-list workflow follows Telegard 2.5 MISC2.ABBS. }
+{ Display the BBS directory. }
 procedure abbs(fn:astr);
-var filvar:text;
+var filvar:text;  { Stream for general.miscpath }
     s,i1,i2:astr;
-    tf:text;
-    there:boolean;
+    tf:text;  { Stream for general.miscpath }
+    there:boolean;  { There flag }
 begin
   if (fn='') then fn:='bbslist.asc';
   abort:=FALSE; next:=FALSE;
@@ -141,9 +145,10 @@ begin
   Lasterror:=IOResult;
 end;
 
+{ List caller accounts. }
 procedure ulist(x:astr);
 var
-  u:userrec;
+  u:userrec;  { Caller account }
   s:astr;
   i,j,q:integer;
 begin
@@ -190,24 +195,26 @@ begin
   Lasterror:=IOResult;
 end;
 
+{ Show callers recorded today. }
 procedure todayscallers(x:byte; cms:astr);
 type
   CallerEntry = record
-    caller:longint;
-    username:string[38];
-    location:string[30];
-    speed:string[5];
-    login:string[8];
-    day:word;
-    newuser:boolean;
+    caller:longint;  { Caller identification }
+    username:string[38];  { Account name }
+    location:string[30];  { Caller location }
+    speed:string[5];  { Connection rate }
+    login:string[8];  { Login time }
+    day:word;  { Calendar fields }
+    newuser:boolean;  { First call indicator }
   end;
 var
-  LastCallerFile:file of CallerEntry;
-  LastCaller:CallerEntry;
-  Year,Month,Day,DayOfWeek:word;
+  LastCallerFile:file of CallerEntry;  { File of caller entry records }
+  LastCaller:CallerEntry;  { Most recent caller data }
+  Year,Month,Day,DayOfWeek:word;  { Calendar fields }
   i:integer;
-  flag:string[100];
+  flag:string[100];  { Flag text }
 
+  { Fit caller data to a fixed column. }
   function PadCallerField(s:astr; width:byte):string;
   begin
     while length(s)<width do begin

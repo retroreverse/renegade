@@ -1,3 +1,4 @@
+{ Startup checks and system initialization. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit boot;
@@ -15,11 +16,13 @@ implementation
 
 uses User, file0;
 
+{ Read startup parameters. }
 procedure readp;
 var
   d:astr;
   a:integer;
 
+  { Read a switch character in uppercase. }
   function sc(s:astr; i:integer):char;
   begin
     sc:=upcase(s[i]);
@@ -63,18 +66,20 @@ begin
   allowabort:=TRUE;
 end;
 
+{ Initialize startup settings. }
 procedure initp1;
-var filv:text;
-    evf:file of eventrec;
-    fstringf:file of fstringrec;
-    f:file of byte;
-    u:userrec;
-    sr:useridxrec;
+var filv:text;  { Working text stream }
+    evf:file of eventrec;  { File of event records }
+    fstringf:file of fstringrec;  { File of fstring records }
+    f:file of byte;  { File of byte records }
+    u:userrec;  { Caller account }
+    sr:useridxrec;  { User lookup entry }
     i,j:integer;
     x:byte;
     s:astr;
-    l:file of Linerec;
+    l:file of Linerec;  { File of line records }
 
+  { Check configured directories for invalid paths. }
   procedure findbadpaths;
   var s,s1,s2:astr;
       i:integer;
@@ -458,6 +463,7 @@ begin
 
 end;
 
+{ Check for DOS file sharing support. }
 Function ShareLoaded:boolean;
 begin
   Regs.ah := $10;
@@ -466,6 +472,7 @@ begin
   ShareLoaded := (Regs.al = $FF);
 end;
 
+{ Check for the DOS CD-ROM extensions. }
 Function MSCDExLoaded:boolean;
 begin
   Regs.AX := $1500;
@@ -474,6 +481,7 @@ begin
   MSCDExLoaded := (Regs.BX <> 0);
 end;
 
+{ Initialize the system. }
 procedure init;
 var
   junk:integer;

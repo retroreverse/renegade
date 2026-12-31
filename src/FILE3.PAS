@@ -1,3 +1,4 @@
+{ File directory checks. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file3;
@@ -12,12 +13,13 @@ implementation
 
 uses file0, file1;
 
+{ Check file directory entries. }
 procedure CheckFiles(x:integer; checkdiz:boolean);
 var
-  rn:integer;
-  f:ulfrec;
-  v:verbrec;
-  f2:file;
+  rn:integer;  { Record number }
+  f:ulfrec;  { File directory entry }
+  v:verbrec;  { Extended file description }
+  f2:file;  { Input binary file }
   s:astr;
 begin
   TempPause := FALSE;
@@ -64,10 +66,11 @@ begin
     end;
 end;
 
+{ Recheck entries across areas. }
 procedure grecheck;
 var
-  oldboard:integer;
-  checkdiz, oldconf:boolean;
+  oldboard:integer;  { Previous selection to restore }
+  checkdiz, oldconf:boolean;  { Result of pynq, Previous selection to restore }
   x:integer;
 begin
   oldboard := fileboard;
@@ -100,6 +103,7 @@ begin
   initfileboard;
 end;
 
+{ Verify the selected file entries. }
 procedure recheck;
 begin
   abort := FALSE;

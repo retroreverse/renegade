@@ -1,3 +1,4 @@
+{ Node status, paging and chat. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S-,V-}
 
 unit MULTNODE;
@@ -20,6 +21,7 @@ implementation
 
 uses doors, ShortMsg, Script, timefunc, menus, File0;
 
+{ Select an active node. }
 procedure pick_node(var x:word; ischat:boolean);
 var s:string[5];
 begin
@@ -45,6 +47,7 @@ begin
     x := 0;
 end;
 
+{ Show node information. }
 procedure dump_node;
 var x:word;
 begin
@@ -61,6 +64,7 @@ begin
       end;
 end;
 
+{ Page another caller. }
 procedure page_user;
 var b:word;
 begin
@@ -70,9 +74,10 @@ begin
     send_message(cstr(b) + ';^8' + Caps(thisuser.name)+' on node '+cstr(node)+' has paged you for chat.'^M^J);
 end;
 
+{ Check the current node status. }
 procedure check_status;
 var j:byte;
-    f:file;
+    f:file;  { Stream for general.multpath }
     s:string[255];
 begin
   loadnode(node);
@@ -123,9 +128,10 @@ begin
     end;
 end;
 
+{ Deliver data to the target node. }
 procedure LowLevelSend(s:string; node:integer);
 var
-  f:file;
+  f:file;  { Stream for general.multpath }
 begin
   if (node < 0) then exit;
   assign(f, general.multpath + 'message.' + cstr(node));
@@ -139,29 +145,31 @@ begin
 end;
 
 
+{ Run the interactive chat loop. }
 procedure multiline_chat;
 
 type
   WhyNot = (NotModerator, NotOnline, NotRoom, NotInRoom);
 
 var
-  done,ChannelOnly:boolean;
+  done,ChannelOnly:boolean;  { Loop exit flag, Restrict to current channel }
   s:string[255];
-  s2,s3,execs:astr;
+  s2,s3,execs:astr;  { Execs text }
   i,j:integer;
-  ActionsFile:Text;
-  oldactivity:byte;
+  ActionsFile:Text;  { Working text stream }
+  oldactivity:byte;  { Previous selection to restore }
   c:char;
-  u:userrec;
-  RoomFile:file of RoomRec;
-  Room:RoomRec;
-  OldTimeOut, OldTimeOutBell:integer;
-  SaveName:string[36];
+  u:userrec;  { Caller account }
+  RoomFile:file of RoomRec;  { File of room records }
+  Room:RoomRec;  { Chat room settings }
+  OldTimeOut, OldTimeOutBell:integer;  { Saved time out, Saved time out bell }
+  SaveName:string[36];  { Saved name }
 
+  { Expand chat action codes. }
   function ActionMCI(s:astr):string;
   var
     Temp:Astr;
-    Index:integer;
+    Index:integer;  { Current entry number }
   begin
     Temp := '';
     for Index := 1 to length(s) do
@@ -190,6 +198,7 @@ var
     ActionMCI := Temp;
   end;
 
+  { Read the chat room record. }
   procedure loadRoom(var chan:integer);
   begin
     reset(RoomFile);
@@ -199,6 +208,7 @@ var
     Lasterror := IOResult;
   end;
 
+  { Save the chat room record. }
   procedure saveRoom(var chan:integer);
   begin
     reset(RoomFile);
@@ -208,10 +218,11 @@ var
     Lasterror := IOResult;
   end;
 
+  { Send text to another node. }
   procedure sendmessage(s:string; showhere:boolean);
   var
     i:word;
-    trap:text;
+    trap:text;  { Stream for General.LogsPath }
   begin
     if (General.TrapTeleConf) then
       begin
@@ -240,9 +251,10 @@ var
       end;
   end;
 
+  { Join the selected room. }
   procedure AddToRoom(var Chan:integer);
   var
-    People:word;
+    People:word;  { Chat participants }
     i:word;
   begin
     if (not Invisible) and not ((Chan Mod 8) in Noder.Booted[Chan div 8]) then
@@ -285,9 +297,10 @@ var
     savenode(node);
   end;
 
+  { Leave the current room. }
   procedure RemoveFromRoom(var Chan:integer);
   var
-    People:word;
+    People:word;  { Chat participants }
     i:word;
   begin
     if (not Invisible) and not ((Chan Mod 8) in Noder.Booted[Chan div 8]) then
@@ -316,6 +329,7 @@ var
       saveRoom(Chan);
   end;
 
+  { Resolve a name to a number. }
   function Name2Number(var s, sname:astr):integer;
   var
     i:integer;
@@ -371,6 +385,7 @@ var
       end;
   end;
 
+  { Report why the request cannot proceed. }
   procedure Nope(Reason:WhyNot);
   begin
     case Reason of
@@ -381,9 +396,10 @@ var
     end;
   end;
 
+  { Display the current chat room. }
   procedure showroom(Chan:integer);
   var
-    People:word;
+    People:word;  { Chat participants }
     i:word;
   begin
     loadRoom(Chan);
@@ -430,18 +446,21 @@ var
       end;
   end;
 
+  { Handle keystrokes and echo for a line of input. }
   procedure inputmain(var s:string);
-  var os,cs:string;
+  var os,cs:string;  { Original string }
       cp:integer;
       c:char;
-      ml, origcolor:byte;
+      ml, origcolor:byte;  { Previous text attribute }
       cb:word;
-      LastCheck:longint;
+      LastCheck:longint;  { Previous poll time }
 
+    { Erase the preceding character. }
     procedure dobackspace;
     var i,j,c:byte;
-        wascolor:boolean;
+        wascolor:boolean;  { Previous color mode }
 
+      { Select the output color. }
       procedure set_color;
       begin
         c:=origcolor;
@@ -1076,6 +1095,7 @@ begin
   General.TimeOutBell := OldTimeOutBell;
 end;
 
+{ Change availability for chat. }
 procedure toggle_chat_avail;
 begin
   if not general.multinode then
@@ -1094,12 +1114,13 @@ begin
     print('You are not available for chat.');
 end;
 
+{ Send text to another node. }
 procedure send_message(b:astr);
 var
   x:word;
-  f:file;
+  f:file;  { Working binary file }
   s:string[255];
-  forced:boolean;
+  forced:boolean;  { Force event during a call }
   c:char;
 
 begin
@@ -1168,12 +1189,13 @@ begin
      end;
 end;
 
+{ Show active callers by node. }
 procedure list_nodes;
 var
   i:word;
   s,s1:string;
-  avail:boolean;
-  activity_text:string[20];
+  avail:boolean;  { Available for chat }
+  activity_text:string[20];  { Result of Description }
 begin
   if not general.multinode then exit;
   abort:=FALSE; next:=FALSE;

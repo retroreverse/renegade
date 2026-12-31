@@ -1,3 +1,4 @@
+{ Scheduled event checks. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Event related functions }
@@ -15,6 +16,7 @@ function sysopavailable:boolean;
 
 implementation
 
+{ Check the sysop's paging schedule. }
 function sysopavailable:boolean;
 var
   a:byte absolute $0000:$0417;
@@ -37,9 +39,10 @@ begin
           sysopavailable:=FALSE;
 end;
 
+{ Test whether the event runs today. }
 function checkeventday(i:integer; t:longint):boolean;
 var
-  year,month,day,dayofweek:word;
+  year,month,day,dayofweek:word;  { Calendar fields }
   e:integer;
 begin
   e:=0;
@@ -62,6 +65,7 @@ begin
   end;
 end;
 
+{ Check the advance warning interval. }
 function checkpreeventtime(i:integer; t:longint):boolean;
 begin
   with events[i]^ do
@@ -75,6 +79,7 @@ begin
       checkpreeventtime:=intime(timer+t,exectime-offhooktime,exectime);
 end;
 
+{ Check whether the event time has arrived. }
 function checkeventtime(i:integer; t:longint):boolean;
 begin
   with events[i]^ do
@@ -93,6 +98,7 @@ begin
           checkeventtime := (((timer + t) div 60) = exectime);
 end;
 
+{ Check for scheduled events that are due. }
 function checkevents(t:longint):integer;
 var i:integer;
 begin

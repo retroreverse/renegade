@@ -1,3 +1,4 @@
+{ Caller identification and logon. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Logon functions }
@@ -12,8 +13,8 @@ const
   HexDigits:array[0..15] of char = '0123456789ABCDEF';
 
 var
-  gotname:boolean;
-  olduser:userrec;
+  gotname:boolean;  { Caller supplied a name }
+  olduser:userrec;  { Caller account }
 
 function getuser:boolean;
 
@@ -22,9 +23,10 @@ implementation
 uses newusers,  mail0, mail1, Email, User, maint, ShortMsg,
      cuser,  doors,  archive1,  menus, menus2, Event;
 
+{ Convert a hexadecimal field. }
 function Hex(i : longint; j:byte) : String;
 var
-  one,two,three,four: Byte;
+  one,two,three,four: Byte;  { Handshake bytes }
 begin
   one   := (i and $000000FF);
   two   := (i and $0000FF00) shr 8;
@@ -52,20 +54,22 @@ begin
     end;
 end {Hex} ;
 
+{ Process an IEMSI handshake. }
 procedure IEMSI;
 var
-  Tries:byte;
+  Tries:byte;  { Attempt count }
   T1,T2:longint;
-  EMSI_IRQ:string[20];
-  Done, Success:boolean;
+  EMSI_IRQ:string[20];  { IEMSI request string }
+  Done, Success:boolean;  { Loop exit flag, Operation succeeded }
   s,ISI:string;
   c:char;
   i:integer;
-  buffer:array[1..2048] of char;
-  buffptr:integer;
-  u:userrec;
-  NextItemPointer:integer;
+  buffer:array[1..2048] of char;  { I/O buffer }
+  buffptr:integer;  { Buffer position }
+  u:userrec;  { Caller account }
+  NextItemPointer:integer;  { Start of next field }
 
+  { Parse the next handshake field. }
   function NextItem:string;
   var s:astr;
   begin
@@ -221,6 +225,7 @@ begin
 
 end;
 
+{ Probe for ANSI support. }
 procedure check_ansi;
 var
   l:longint;
@@ -228,6 +233,7 @@ var
   ox,x,y:byte;
   s:astr;
 
+  { Check the terminal response. }
   procedure AnsiResponse(var X, Y:byte);
   var
     XS, YS: string[4];
@@ -336,11 +342,12 @@ begin
     end;
 end;
 
+{ Collect logon credentials. }
 procedure getpws(var ok:boolean; var tries:integer);
 var
   s,s1:astr;
-  Phone:string[4];
-  Mheader:Mheaderrec;
+  Phone:string[4];  { Contact number }
+  Mheader:Mheaderrec;  { Message header }
 begin
   ok:=TRUE;
   if (not (fastlogon and (not general.localsec))) then
@@ -464,10 +471,11 @@ begin
   useron := ok;
 end;
 
+{ Attempt automated IEMSI login. }
 procedure TryIEMSILogon;
 var
   i, zz:integer;
-  ok:boolean;
+  ok:boolean;  { Operation succeeded }
 begin
   if (IEMSIRec.UserName <> '') then
     begin
@@ -511,10 +519,11 @@ begin
     end;
 end;
 
+{ Handle the pre-login menu. }
 procedure doshuttle;
-var cmd,newmenucmd:astr;
-    tries,i,j:integer;
-    done,loggedon,ok,cmdnothid,cmdexists:boolean;
+var cmd,newmenucmd:astr;  { Command text, Pending menu command }
+    tries,i,j:integer;  { Attempt count }
+    done,loggedon,ok,cmdnothid,cmdexists:boolean;  { Loop control, cancellation and selection state }
 begin
   nl;
   printf('preshutl');
@@ -631,12 +640,13 @@ begin
   until (loggedon) or (hangup);
 end;
 
+{ Identify the connecting caller. }
 function getuser:boolean;
 var
-  pw,s,acsreq:astr;
-  lng:longint;
-  tries,i,ttimes,zz,eventnum:integer;
-  done,nu,ok,toomuch,acsuser:boolean;
+  pw,s,acsreq:astr;  { Access password, Required access expression }
+  lng:longint;  { Data length }
+  tries,i,ttimes,zz,eventnum:integer;  { Attempt count, Selected event }
+  done,nu,ok,toomuch,acsuser:boolean;  { Loop exit flag, Operation succeeded, Limit exceeded, Caller access settings }
 begin
   wasnewuser:=FALSE;
   fillchar(thisuser,sizeof(thisuser),0);

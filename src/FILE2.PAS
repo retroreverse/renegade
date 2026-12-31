@@ -1,3 +1,4 @@
+{ File copying and relocation. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file2;
@@ -13,13 +14,14 @@ procedure movefile(var ok,nospace:boolean; showprog:boolean;
 
 implementation
 
+{ Copy the selected file. }
 procedure copyfile(var ok,nospace:boolean; showprog:boolean;
                    srcname,destname:astr);
-var buffer:array[1..8192] of byte;
-    i,filedate:longint;
+var buffer:array[1..8192] of byte;  { I/O buffer }
+    i,filedate:longint;  { Argument to getftime }
     s:string[5];
-    nrec:integer;
-    src,dest:file;
+    nrec:integer;  { Destination record }
+    src,dest:file;  { Stream for srcname, Destination address }
 
 begin
   ok:=TRUE; nospace:=FALSE;
@@ -67,10 +69,11 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Relocate the selected file. }
 procedure movefile(var ok,nospace:boolean; showprog:boolean;
                    srcname,destname:astr);
-var f:file;
-    opath:astr;
+var f:file;  { Stream for srcname }
+    opath:astr;  { Original directory }
 begin
   ok:=TRUE; nospace:=FALSE;
   getdir(0,opath);

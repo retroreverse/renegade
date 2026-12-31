@@ -1,3 +1,4 @@
+{ System configuration menu. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - Main }
@@ -19,14 +20,16 @@ uses sysop2a, sysop2b, sysop2c, sysop2d, sysop2e, sysop2f, sysop2g,
 const
   aresure='Are you sure this is what you want? ';
 
+{ Check the selected configuration option. }
 function wantit:boolean;
 begin
   nl; wantit:=pynq(aresure);
 end;
 
+{ Run the settings editor. }
 procedure changestuff;
 var c:char;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
   repeat
     savegeneral(TRUE);

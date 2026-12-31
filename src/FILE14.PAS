@@ -1,3 +1,4 @@
+{ GIF information for file listings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file14;
@@ -14,10 +15,11 @@ implementation
 
 uses file0, file11;
 
+{ Read GIF image dimensions. }
 procedure getgifspecs(fn:astr; var sig:astr; var x,y,c:word);
-var f:file;
-    rec:array[1..11] of byte;
-    c1,i,numread:word;
+var f:file;  { Input binary file }
+    rec:array[1..11] of byte;  { Block transfer data }
+    c1,i,numread:word;  { Bytes or records read }
 begin
   assign(f,fn);
   reset(f,1);
@@ -50,8 +52,9 @@ begin
   for i:=1 to c1 do c:=c*2;
 end;
 
+{ Process GIF image information. }
 procedure dogifspecs(fn:astr);
-var s,sig:astr;
+var s,sig:astr;  { Identification signature }
     x,y,c:word;
 begin
   getgifspecs(fn,sig,x,y,c);
@@ -64,12 +67,13 @@ begin
   printacr(s);
 end;
 
+{ Include GIF details in the description. }
 procedure addgifspecs;
-var f:ulfrec;
-    s,sig:astr;
-    totfils:longint;
+var f:ulfrec;  { File directory entry }
+    s,sig:astr;  { Identification signature }
+    totfils:longint;  { File count }
     x,y,c:word;
-    rn:integer;
+    rn:integer;  { Record number }
 begin
   print(^M^J'Adding GifSpecs to files -'^M^J);
   recno('*.*',rn);

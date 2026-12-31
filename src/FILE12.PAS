@@ -1,3 +1,4 @@
+{ Batch upload queue. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file12;
@@ -16,6 +17,7 @@ implementation
 
 uses file0, file1, file2, file6, file9, execbat, archive1;
 
+{ Remove an entry from the upload queue. }
 procedure delubatch(n:integer);
 
 var
@@ -31,10 +33,11 @@ begin
 		end;
 end;
 
+{ Show the upload queue. }
 procedure listubatchfiles;
 var s,s1:astr;
 		i,j:integer;
-		vfo:boolean;
+		vfo:boolean;  { Extended description file was open }
 begin
 	if (numubatchfiles=0) then
 		print(^M^J'Upload batch queue empty.')
@@ -78,6 +81,7 @@ begin
 	end;
 end;
 
+{ Remove selected uploads. }
 procedure removeubatchfiles;
 var s:astr;
 		i:integer;
@@ -99,6 +103,7 @@ begin
 		until (s<>'?');
 end;
 
+{ Empty the upload queue. }
 procedure clearubatch;
 begin
 	nl;
@@ -113,22 +118,24 @@ begin
 		end;
 end;
 
+{ Receive the queued uploads. }
 procedure batchul(bicleanup:boolean; TransferTime:longint);
-var fi:file of byte;
-		dirinfo:searchrec;
-		f:ulfrec;
-		v:verbrec;
-		RefundTime,TakeAwayRefundTime:longint;
-		ConversionTime,TotalConversionTime:longint;
-		fn,s:astr;
-		totb,totb1,totfils1:longint;
-		totpts,p,oldboard,gotpts,dbn,cps:integer;
-    blks,totfils:word;
-		OldActivity, i:byte;
+var fi:file of byte;  { File of byte records }
+		dirinfo:searchrec;  { DOS directory search result }
+		f:ulfrec;  { File directory entry }
+		v:verbrec;  { Extended file description }
+		RefundTime,TakeAwayRefundTime:longint;  { Time credited for upload, Reverse upload time credit }
+		ConversionTime,TotalConversionTime:longint;  { Time spent converting files, Total time spent converting }
+		fn,s:astr;  { File name }
+		totb,totb1,totfils1:longint;  { Total block count, File subtotal }
+		totpts,p,oldboard,gotpts,dbn,cps:integer;  { Cumulative points, Previous selection to restore, Points awarded, Characters per second }
+    blks,totfils:word;  { Block count, File count }
+		OldActivity, i:byte;  { Previous selection to restore }
 		c:char;
 		autologoff,swap,ahangup,next,done,dok,wenttosysop,ok,convt,
-			fok,nospace:boolean;
+			fok,nospace:boolean;  { Operation succeeded, Insufficient space }
 
+	{ Process one incoming file. }
 	procedure UpFile(ubn:integer);
 	begin
 		 close(DirFile);
@@ -533,6 +540,7 @@ begin
 	saveurec(thisuser, usernum);
 end;
 
+{ Summarize the batch queue. }
 procedure batchinfo;
 begin
 	if (numbatchfiles<>0) then

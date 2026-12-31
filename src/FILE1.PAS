@@ -1,3 +1,4 @@
+{ Upload and download processing. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file1;
@@ -27,12 +28,13 @@ procedure unlisted_download(s:astr);
 procedure do_unlisted_download;
 function NewVPointer:longint;
 var
-	locbatup:boolean;
+	locbatup:boolean;  { Local batch upload }
 
 implementation
 
 uses file0, file2, file6, file8, file11, file12, file14, Email, archive1, ShortMsg, MultNode;
 
+{ Process the requested download. }
 procedure dodl(fpneed:integer);
 begin
 	nl;
@@ -49,6 +51,7 @@ begin
 		end;
 end;
 
+{ Accept an uploaded file. }
 procedure doul(pts:integer);
 begin
 	if (not aacs(general.ulvalreq)) and (not general.ValidateAllFiles) then
@@ -68,11 +71,13 @@ begin
 end;
 
 
+{ Check whether the caller may download the file. }
 function okdl(f:ulfrec):boolean;
 var s:astr;
 		b:boolean;
-		mheader:mheaderrec;
+		mheader:mheaderrec;  { Message header }
 
+  { Report why the request cannot proceed. }
   procedure nope(s:astr);
 	begin
 		if (b) then print(s);
@@ -119,14 +124,15 @@ begin
 	okdl:=b;
 end;
 
+{ Process the requested download. }
 procedure dlx(f1:ulfrec; rn:integer; addbatch:boolean);
-var u:userrec;
+var u:userrec;  { Caller account }
     s,s2:astr;
-		tooktime:longint;
-		cps:longint;
+		tooktime:longint;  { Time charged for transfer }
+		cps:longint;  { Characters per second }
 		i:integer;
 		c:char;
-		ps,ok,cdrom:boolean;
+		ps,ok,cdrom:boolean;  { Operation succeeded, Argument to send }
 begin
 	abort:=FALSE; next:=FALSE;
 	fileinfo(f1,FALSE);
@@ -230,11 +236,13 @@ begin
 	saveurec(thisuser, usernum);
 end;
 
+{ Process the requested download. }
 procedure dl(fn:astr;addbatch:boolean);
-var rn,oldboard,b:integer;
-		f:ulfrec;
-		gotany,junk:boolean;
+var rn,oldboard,b:integer;  { Record number, Previous selection to restore }
+		f:ulfrec;  { File directory entry }
+		gotany,junk:boolean;  { At least one file selected }
 
+	{ Search the selected file area. }
 	function scanbase : boolean;
 	var
 		b:byte;
@@ -295,9 +303,10 @@ begin
 	changefileboard(oldboard);
 end;
 
+{ Process the requested download. }
 procedure idl(addbatch:boolean; s:astr);
 var
-	allowed:boolean;
+	allowed:boolean;  { Transfer permitted }
 begin
 	allowed:=TRUE;
 	if (not intime(timer,general.dllowtime,general.dlhitime)) then allowed:=FALSE;
@@ -337,9 +346,10 @@ begin
 	end;
 end;
 
+{ Collect file descriptions. }
 procedure dodescrs(var f:ulfrec; var v:verbrec; var tosysop:boolean);
-var i,maxlen:integer;
-		isgif:boolean;
+var i,maxlen:integer;  { Field width limit }
+		isgif:boolean;  { GIF image detected }
 begin
 	if ((tosysop) and (general.tosysopdir >= 0) and (general.tosysopdir <= MaxFBases)) then
 		print(^M^J'Begin description with (/) to make upload ''Private''.')
@@ -385,9 +395,10 @@ begin
   until (i >= MAXEXTDESC) or (hangup);
 end;
 
+{ Check for an archive description file. }
 function DizExists(fn:astr):boolean;
 var
-	ok:boolean;
+	ok:boolean;  { Operation succeeded }
 begin
 	DizExists := FALSE;
   if (arctype(fn) > 0) then
@@ -401,11 +412,12 @@ begin
 		end;
 end;
 
+{ Extract the description from FILE_ID.DIZ. }
 procedure getdiz(var f:ulfrec; var v:verbrec);
 var
-	T:Text;
+	T:Text;  { Stream for TempDir }
 	S:string[50];
-	Index:byte;
+	Index:byte;  { Current entry number }
 begin
 	if (exist(TempDir + 'ARC\file_id.diz')) then
 		assign(T, TempDir + 'ARC\file_id.diz')
@@ -437,8 +449,9 @@ begin
   Lasterror := ioresult;
 end;
 
+{ Store file listing information. }
 procedure writefv(rn:integer; f:ulfrec; v:verbrec);
-var vfo:boolean;
+var vfo:boolean;  { Extended description file was open }
 begin
 	seek(DirFile,rn);
 	write(DirFile,f);
@@ -453,6 +466,7 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Process file directory data. }
 procedure doffstuff(var f:ulfrec; fn:astr; var gotpts:integer);
 begin
 	f.filename:=align(fn);
@@ -479,6 +493,7 @@ begin
 		f.filestat:=f.filestat+[notval];
 end;
 
+{ Handle archive operations. }
 procedure arcstuff(var ok,convt:boolean;		{ if ok - if converted }
 									 var blks:word; 					{ # blocks		 }
 									 var convtime:longint;		{ convert time }
@@ -486,10 +501,10 @@ procedure arcstuff(var ok,convt:boolean;		{ if ok - if converted }
                    fpath:astr;        { filepath     }
 									 var fn:astr; 						{ filename		 }
 									 var descr:astr); 				{ description  }
-var fi:file of byte;
-		oldnam,newnam,s:astr;
+var fi:file of byte;  { File of byte records }
+		oldnam,newnam,s:astr;  { Saved sqoutsp, Destination file name }
 		x,y,c:word;
-		oldarc,newarc:integer;
+		oldarc,newarc:integer;  { Saved arc, Result of memuboard.arctype }
 begin
 	{*	oldarc: current archive format, 0 if none
 	 *	newarc: desired archive format, 0 if none
@@ -605,14 +620,16 @@ begin
 	end;
 end;
 
+{ Check file areas for a duplicate upload. }
 function searchfordups(completefn:astr):boolean;
-var WildFN,nearfn,s:astr;
-		oldboard,i:integer;
-    AnyFound, hadacc, Thisboard, CompleteMatch, NearMatch:boolean;
+var WildFN,nearfn,s:astr;  { Wildcard pattern, Similar filename }
+		oldboard,i:integer;  { Previous selection to restore }
+    AnyFound, hadacc, Thisboard, CompleteMatch, NearMatch:boolean;  { At least one match, Prior access state, Selected area, Exact match found, Similar name found }
 
+  { Search the selected file area. }
   procedure searchb(b:integer; fn:astr; var hadacc:boolean);
-	var f:ulfrec;
-			rn:integer;
+	var f:ulfrec;  { File directory entry }
+			rn:integer;  { Record number }
 	begin
 		hadacc:=fbaseac(b); 				{ loads in memuboard }
     if (not hadacc) or ((fbnodupecheck in memuboard.fbstat) and not (fileboard = b)) then exit;
@@ -722,17 +739,18 @@ begin
 	searchfordups:=FALSE;
 end;
 
+{ Accept an uploaded file. }
 procedure ul(fn:astr; var addbatch:boolean);
 var
-	fi:file of byte;
-	f:ulfrec;
-	v:verbrec;
+	fi:file of byte;  { File of byte records }
+	f:ulfrec;  { File directory entry }
+	v:verbrec;  { Extended file description }
 	s:astr;
-	TransferTime, RefundTime, ConversionTime:longint;
-	cps,lng,origblocks:longint;
-	x,rn,oldboard,gotpts:integer;
+	TransferTime, RefundTime, ConversionTime:longint;  { Time spent transferring files, Time credited for upload, Time spent converting files }
+	cps,lng,origblocks:longint;  { Characters per second, Data length, Original block count }
+	x,rn,oldboard,gotpts:integer;  { Record number, Previous selection to restore, Points awarded }
 	c:char;
-	fok,uls,ok,kabort,convt,aexists,resumefile,wenttosysop,offline:boolean;
+	fok,uls,ok,kabort,convt,aexists,resumefile,wenttosysop,offline:boolean;  { Loop control, cancellation and selection state }
 begin
 	oldboard:=fileboard;
 	initfileboard;
@@ -1047,9 +1065,10 @@ begin
 	saveurec(thisuser, usernum);
 end;
 
+{ Accept an uploaded file. }
 procedure iul;
 var s:astr;
-		done,addbatch:boolean;
+		done,addbatch:boolean;  { Loop exit flag, Queue for batch transfer }
 begin
 	initfileboard;
 	if (badulpath) then exit;
@@ -1094,9 +1113,10 @@ begin
 	until (done) or (hangup);
 end;
 
+{ List available file areas. }
 procedure fbaselist(ShowScan:boolean);
 var s:astr;
-		oldboard,onlin,nd:integer;
+		oldboard,onlin,nd:integer;  { Previous selection to restore, Caller online status }
 
 begin
 	cls;
@@ -1147,14 +1167,15 @@ begin
 	initfileboard;
 end;
 
+{ Handle a download outside the file listing. }
 procedure unlisted_download(s:astr);
-var dok,kabort:boolean;
-		oldfileboard:integer;
-		tooktime:longint;
-		dirinfo:searchrec;
-		path:pathstr;
-		name:namestr;
-		ext:extstr;
+var dok,kabort:boolean;  { Operation succeeded, Cancellation requested }
+		oldfileboard:integer;  { Previous selection to restore }
+		tooktime:longint;  { Time charged for transfer }
+		dirinfo:searchrec;  { DOS directory search result }
+		path:pathstr;  { Directory path }
+		name:namestr;  { Display name }
+		ext:extstr;  { File extension }
 begin
 	if (s<>'') then begin
 		fsplit(s,path,name,ext);
@@ -1177,6 +1198,7 @@ begin
 	end;
 end;
 
+{ Handle a download outside the file listing. }
 procedure do_unlisted_download;
 var s:astr;
 begin
@@ -1185,10 +1207,11 @@ begin
 	unlisted_download(s);
 end;
 
+{ Allocate a description pointer. }
 function NewVPointer:longint;
 var i,x:word;
-		v:verbrec;
-		vfo:boolean;
+		v:verbrec;  { Extended file description }
+		vfo:boolean;  { Extended description file was open }
 begin
 	vfo := (filerec(verbf).mode<>fmclosed);
 	if (not vfo) then

@@ -1,3 +1,4 @@
+{ Text editor. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S-,V-}
 
 { Text editor }
@@ -12,8 +13,8 @@ procedure tedit1;
 procedure tedit(fspec:astr);
 
 { 05-11 match: unit vars hoisted from implementation so TPC /GP publishes them }
-var topheap:^byte;
-    lastvar:byte;
+var topheap:^byte;  { Pointer to topheap }
+    lastvar:byte;  { End of editor storage }
 
 implementation
 
@@ -24,8 +25,9 @@ type strptr=^strrec;
          next,last:strptr;
        end;
 
+{ Run the text editor. }
 procedure tedit1;
-var espec,s1,s2,s3:astr;
+var espec,s1,s2,s3:astr;  { Field being edited }
 begin
   prt(^M^J'Filename: ');
   if (FileSysOp) then begin
@@ -37,16 +39,19 @@ begin
   tedit(espec);
 end;
 
+{ Run the text editor. }
 procedure tedit(fspec:astr);
-var fil:text;
-    cur,nex,las,top,bottom,used:strptr;
+var fil:text;  { Working text stream }
+    cur,nex,las,top,bottom,used:strptr;  { Current selection, Bottom text, Used text }
     i1,i2,ps1,ps2,ps3:astr;
-    tline,curline,c1:integer;
-    done,allread:boolean;
+    tline,curline,c1:integer;  { Current text line, Active line number }
+    done,allread:boolean;  { Loop exit flag, End of input reached }
 
+  { Read a line of text. }
   procedure inli(var i:astr);
-  var cp,rp:integer; c,c1:char; cv,cc:integer;
+  var cp,rp:integer; c,c1:char; cv,cc:integer;  { Command character }
 
+    { Erase the preceding character. }
     procedure bkspc;
     begin
       if (cp>1) then begin
@@ -125,6 +130,7 @@ var fil:text;
 {    if c=^M then i:=i+chr(1);}
   end;
 
+  { Allocate a line pointer. }
   function newptr(var x:strptr):boolean;
   begin
     if (used<>nil) then begin
@@ -142,12 +148,14 @@ var fil:text;
     end;
   end;
 
+  { Release a line pointer. }
   procedure oldptr(var x:strptr);
   begin
     x^.next:=used;
     used:=x;
   end;
 
+  { Print a line of text. }
   procedure pline(cl:integer; var cp:strptr);
   var
     i:astr;
@@ -162,6 +170,7 @@ var fil:text;
     end;
   end;
 
+  { Display the selected line. }
   procedure pl;
   begin
     abort:=FALSE;

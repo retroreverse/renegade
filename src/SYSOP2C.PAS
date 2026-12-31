@@ -1,3 +1,4 @@
+{ Security level settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - System ACS settings }
@@ -13,10 +14,11 @@ procedure poslsettings;
 implementation
 
 
+{ Edit security level limits. }
 procedure poslsettings;
 var s:acstring;
     c:char;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
   done:=FALSE;
   repeat

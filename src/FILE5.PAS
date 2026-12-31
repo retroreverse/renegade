@@ -1,3 +1,4 @@
+{ DOS commands and bulk uploads. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file5;
@@ -6,7 +7,7 @@ interface
 
 uses crt, dos, overlay, common;
 
-var xword:array[1..9] of astr;
+var xword:array[1..9] of astr;  { Parsed command arguments }
 
 procedure minidos;
 procedure uploadall;
@@ -17,6 +18,7 @@ uses archive1, sysop4, arcview, file0, file1, file2, file8,
      file9, file11, execbat, multnode;
 
 
+{ Append a path separator if needed. }
 function bslash(b:boolean; s:astr):astr;
 begin
   if (b) then
@@ -30,6 +32,7 @@ begin
   bslash := s;
 end;
 
+{ Split the command into arguments. }
 procedure parse(s:astr);
 var i,j,k:integer;
 begin
@@ -47,24 +50,27 @@ begin
 	end;
 end;
 
+{ Process a DOS command. }
 procedure minidos;
-var curdir,s,s1:astr;
-		done,nocmd,nospace,junk,junk2,junk3:boolean;
+var curdir,s,s1:astr;  { Current directory }
+		done,nocmd,nospace,junk,junk2,junk3:boolean;  { Loop exit flag, No command selected, Insufficient space }
 		r:longint;
 
+	{ Show the version information. }
 	procedure versioninfo;
 	begin
 		print(^M^J'Renegade''s internal DOS emulator.  Supported command are limited.'^M^J^M^J);
 	end;
 
+  { Process a DOS command. }
   procedure docmd(cmd:astr);
-	var fi:file of byte;
-			f:file;
-			ps,ns,es,op,np:astr;
+	var fi:file of byte;  { File of byte records }
+			f:file;  { Stream for xword }
+			ps,ns,es,op,np:astr;  { Path component, Original path }
 			s1,s2,s3:astr;
-			numfiles,tsiz:longint;
-			retlevel,i,j:byte;
-			b,ok:boolean;
+			numfiles,tsiz:longint;  { File count, Transfer size }
+			retlevel,i,j:byte;  { DOS exit code }
+			b,ok:boolean;  { Operation succeeded }
 
 	begin
 		abort:=FALSE; next:=FALSE; nocmd:=FALSE;
@@ -456,20 +462,22 @@ begin
 	chdir(start_dir);
 end;
 
+{ Import all eligible files. }
 procedure uploadall;
 var
-  bn:integer;
-  sall:boolean;
+  bn:integer;  { Board number }
+  sall:boolean;  { Include every file }
 
+  { Select files for upload. }
   procedure uploadfiles(b:integer);
   var
-    fi:file of byte;
-    f:ulfrec;
-    v:verbrec;
-    fn:astr;
-    oldboard,rn,gotpts,i:integer;
+    fi:file of byte;  { File of byte records }
+    f:ulfrec;  { File directory entry }
+    v:verbrec;  { Extended file description }
+    fn:astr;  { File name }
+    oldboard,rn,gotpts,i:integer;  { Previous selection to restore, Record number, Points awarded }
     c:char;
-    flagall,ok,firstone, gotdesc:boolean;
+    flagall,ok,firstone, gotdesc:boolean;  { Include every file, Operation succeeded, First entry in the group, Description supplied }
   begin
     oldboard := fileboard;
     firstone := TRUE;

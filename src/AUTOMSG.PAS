@@ -1,3 +1,4 @@
+{ Public auto-message display and editing. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit Automsg;
@@ -14,8 +15,9 @@ implementation
 
 uses mail0, Mail1, Email;
 
+{ Display the current auto-message. }
 procedure readamsg;
-var filv:text;
+var filv:text;  { Stream for general.miscpath }
     s:astr;
     i,j:integer;
 begin
@@ -67,10 +69,11 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Replace the public auto-message. }
 procedure wamsg;
 var
-  Mheader:mheaderrec;
-  AutoMsg1,AutoMsg2:text;
+  Mheader:mheaderrec;  { Message header }
+  AutoMsg1,AutoMsg2:text;  { Stream for general.miscpath }
   s:astr;
 begin
   if (ramsg in thisuser.flags) then
@@ -107,10 +110,11 @@ begin
     end;
 end;
 
+{ Respond to the auto-message. }
 procedure replyamsg;
-var autof:text;
+var autof:text;  { Stream for general.miscpath }
     s:astr;
-    mheader:mheaderrec;
+    mheader:mheaderrec;  { Message header }
 begin
   nl;
   mheader.status:=[];

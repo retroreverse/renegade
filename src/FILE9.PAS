@@ -1,3 +1,4 @@
+{ Directory listings and file maintenance. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file9;
@@ -18,6 +19,7 @@ implementation
 
 uses file0, file1, file2;
 
+{ Align the directory columns. }
 function align2(s:astr):astr;
 begin
   if pos('.',s)=0 then
@@ -27,11 +29,13 @@ begin
   align2 := s;
 end;
 
+{ Display directory information. }
 function info:astr;
 var pm:char;
     s:astr;
-    dt:datetime;
+    dt:datetime;  { Date and time stamp }
 
+  { Format the time field. }
   function ti(i:integer):astr;
   begin
     ti:=Zeropad(cstr(i));
@@ -50,12 +54,13 @@ begin
   info:=s;
 end;
 
+{ Show a directory listing. }
 procedure dir(cd:astr; x:astr; expanded:boolean);
 var
     s:astr;
-    onlin:integer;
+    onlin:integer;  { Caller online status }
     dfs:longint;
-    numfiles:integer;
+    numfiles:integer;  { File count }
 begin
   if cd[length(cd)] <> '\' then
     cd := cd + '\';
@@ -101,9 +106,10 @@ begin
   printacr(mrn(cstr(diskfree(ExtractDriveNumber(cd))),28)+' bytes free');
 end;
 
+{ Show a directory listing. }
 procedure dirf(expanded:boolean);
 var
-  fspec:astr;
+  fspec:astr;  { File search pattern }
 begin
   print(^M^J'Raw directory.');
   gfn(fspec); abort:=FALSE; next:=FALSE;
@@ -113,10 +119,11 @@ begin
   dir(memuboard.dlpath,fspec,expanded);
 end;
 
+{ Remove a file entry. }
 procedure deleteff(rn:integer; killextended:boolean);
 var i:integer;
-    f:ulfrec;
-    v:verbrec;
+    f:ulfrec;  { File directory entry }
+    v:verbrec;  { Extended file description }
 begin
   if (rn<=filesize(DirFile)) and (rn>-1) then begin
     seek(DirFile,rn); read(DirFile,f);
@@ -141,14 +148,15 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Select working directories. }
 procedure setdirs;
 var
   s:string[15];
   Temp,
   First,
   Last,
-  oldboard:word;
-  oldconf:boolean;
+  oldboard:word;  { Previous selection to restore }
+  oldconf:boolean;  { Previous selection to restore }
 begin
   nl;
   oldconf := confsystem;
@@ -238,6 +246,7 @@ begin
   lastcommandovr := TRUE;
 end;
 
+{ Set the file date reference. }
 procedure pointdate;
 var s:astr;
     c:char;

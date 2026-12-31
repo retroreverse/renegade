@@ -1,3 +1,4 @@
+{ Public message reading and new mail scans. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit mail5;
@@ -6,7 +7,7 @@ interface
 
 uses crt, dos, overlay, common, timefunc;
 
-var TempLastRead:longint;
+var TempLastRead:longint;  { Saved read pointer }
 
 procedure Post(replyto:longint; var ttoi:fromtoinfo; private:boolean);
 procedure ReadMessages;
@@ -20,10 +21,12 @@ implementation
 uses sysop3, sysop4, mail0, mail1, Email, mail6, cuser, multnode, menus;
 
 
+{ Post a message to the current area. }
 procedure Post(replyto:longint; var ttoi:fromtoinfo; private:boolean);
-var mheader,mheader2:mheaderrec;
-		ok:boolean;
+var mheader,mheader2:mheaderrec;  { Message header }
+		ok:boolean;  { Operation succeeded }
 
+	{ Report why the request cannot proceed. }
 	procedure nope(s:astr);
 	begin
 		if (ok) then
@@ -96,22 +99,24 @@ begin
 	end;
 end;
 
+{ Display messages and handle reader commands. }
 procedure MainRead(var quit:boolean; oneonly:boolean);
 var
-	u:userrec;
-	mheader:mheaderrec;
-	old_menu, cmd, newmenucmd, s, s1:astr;
-	getm:longint;
+	u:userrec;  { Caller account }
+	mheader:mheaderrec;  { Message header }
+	old_menu, cmd, newmenucmd, s, s1:astr;  { Saved menu, Command text, Pending menu command }
+	getm:longint;  { Requested message number }
 	i,j:integer;
-	threadstart:word;
+	threadstart:word;  { Root of message thread }
 	Done,Cmdnothid,Cmdexists,ShowPrompt,b,
-	AskPost,ContList,DoneScan,HadUnval:boolean;
+	AskPost,ContList,DoneScan,HadUnval:boolean;  { Offer to post a message, Continue listing, Scan complete, Unvalidated message seen }
 
+	{ List message headings. }
 	procedure ListMessages;
 	var
 		q:word;
-		adate:datetime;
-		numdone:byte;
+		adate:datetime;  { Argument to packtodate }
+		numdone:byte;  { Entries processed }
 
 	begin
 		abort:=FALSE; numdone:=0;
@@ -169,6 +174,7 @@ var
       end;
 	end;
 
+	{ Test whether the message is hidden from this reader. }
 	function CantBeSeen:boolean;
 	begin
 		CantBeSeen := (not MsgSysOp) and ((unvalidated in mheader.status) or (mdeleted in mheader.status) or
@@ -552,12 +558,13 @@ begin
 		end;
 end;
 
+{ Display messages and handle reader commands. }
 procedure ReadMessages;
 var
 		i:integer;
 		s:astr;
-		quit:boolean;
-		OldActivity:byte;
+		quit:boolean;  { Loop exit flag }
+		OldActivity:byte;  { Previous selection to restore }
 begin
 	initboard(board);
 	OldActivity := update_node(3);
@@ -586,11 +593,12 @@ begin
 	update_node(OldActivity);
 end;
 
+{ Find the first unread post. }
 function firstnew:word;
 var
-	done:boolean;
-	MaxMsgs,cn,i:integer;
-	mheader:mheaderrec;
+	done:boolean;  { Loop exit flag }
+	MaxMsgs,cn,i:integer;  { Message retention limit, Argument to loadheader }
+	mheader:mheaderrec;  { Message header }
 begin
 	MaxMsgs := filesize(msghdrf);
 	cn := 0;
@@ -630,22 +638,24 @@ begin
 	firstnew := cn;
 end;
 
+{ Scan message areas for new posts. }
 procedure ScanMessages(mstr:astr);
 var
 	c:char;
-	CurrentMessage,CurrentBoard:integer;
-	ScanFor:string[40];
-	ScanNew, ScanGlobal, Quit:boolean;
-	OldActivity:byte;
+	CurrentMessage,CurrentBoard:integer;  { Selected message, Active area }
+	ScanFor:string[40];  { Search criterion }
+	ScanNew, ScanGlobal, Quit:boolean;  { Limit to unread messages, Include all areas, Loop exit flag }
+	OldActivity:byte;  { Previous selection to restore }
 
+	{ Search the current message area. }
 	procedure searchboard;
 	var
-		OldBoard:word;
-		MsgHeader:mheaderrec;
+		OldBoard:word;  { Previous selection to restore }
+		MsgHeader:mheaderrec;  { Message header }
 		Match,
-		Anyshown:boolean;
-		Searched:string;
-		TotalLoaded:longint;
+		Anyshown:boolean;  { At least one entry displayed }
+		Searched:string;  { Result of MsgHeader.From.Real }
+		TotalLoaded:longint;  { Number of records loaded }
 	begin
 		OldBoard := Board;
 		if Board <> CurrentBoard then changeboard(CurrentBoard);
@@ -808,15 +818,16 @@ begin
 	update_node(OldActivity);
 end;
 
+{ Scan for mail addressed to the caller. }
 procedure ScanYours;
 var
-	oldboard:integer;
-	found:integer;
-	CurrentMessage:integer;
-	CurrentBoard:integer;
-	MsgHeader:mheaderrec;
-	OldConf,AnyFound:boolean;
-	FoundMap:array[0..127] of set of 0..7;
+	oldboard:integer;  { Previous selection to restore }
+	found:integer;  { Match located }
+	CurrentMessage:integer;  { Selected message }
+	CurrentBoard:integer;  { Active area }
+	MsgHeader:mheaderrec;  { Message header }
+	OldConf,AnyFound:boolean;  { Previous selection to restore, At least one match }
+	FoundMap:array[0..127] of set of 0..7;  { Buffer to initialize }
 	s:string[20];
 begin
 	fillchar(foundmap, sizeof(foundmap), 0);
@@ -892,9 +903,10 @@ begin
 	Lasterror := ioResult;
 end;
 
+{ Scan message areas for new posts. }
 procedure NewScan(b:integer; var quit:boolean);
 var
-		oldboard:word;
+		oldboard:word;  { Previous selection to restore }
 begin
 	if (not quit) then begin
 		oldboard := board;
@@ -927,10 +939,11 @@ begin
 	end;
 end;
 
+{ Scan message areas for new posts. }
 procedure GlobalNewScan;
 var
 	bb:integer;
-	quit:boolean;
+	quit:boolean;  { Loop exit flag }
 begin
 	sysoplog('Newscan of message bases');
 	print(^M^J + fstring.newscanall);
@@ -948,6 +961,7 @@ begin
 	print(^M^J + fstring.newscandone);
 end;
 
+{ Initialize a new-message scan. }
 procedure StartNewScan(var mstr:astr);
 begin
 	update_node(3);

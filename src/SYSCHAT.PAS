@@ -1,3 +1,4 @@
+{ Local and remote sysop chat. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Various miscellaneous functions used by the BBS. }
@@ -17,14 +18,15 @@ implementation
 
 Uses Email, TimeFunc, Event;
 
+{ Page the sysop for chat. }
 procedure reqchat(x:astr);
 var ii:byte;
     i:integer;
     r:char;
-    chatted:boolean;
-    s,why:astr;
-    u:userrec;
-    mheader:mheaderrec;
+    chatted:boolean;  { Chat session established }
+    s,why:astr;  { Result of fstring.chatreason }
+    u:userrec;  { Caller account }
+    mheader:mheaderrec;  { Message header }
 
 begin
   mheader.status:=[];
@@ -111,6 +113,7 @@ begin
   end;
 end;
 
+{ Control logging of chat text. }
 procedure chatfile(b:boolean);
 var
   s:string[91];
@@ -144,13 +147,14 @@ begin
   end;
 end;
 
+{ Run the interactive chat loop. }
 procedure chat;
 var
-    ChatTime:longint;
+    ChatTime:longint;  { Result of getpackdatetime }
     xx:string;
     i:integer;
     c:char;
-    OldAvail,savecho,savprintingfile,savemciallowed:boolean;
+    OldAvail,savecho,savprintingfile,savemciallowed:boolean;  { Saved avail, Saved echo, Saved printingfile, Saved mciallowed }
 begin
   UserColor(1);
   savemciallowed:=mciallowed;
@@ -263,8 +267,9 @@ begin
 end;
 
 
+{ Read a chat line. }
 procedure inli1(var s:string);             (* Input routine for chat *)
-var cv,cc,cp,g,j:integer;
+var cv,cc,cp,g,j:integer;  { Loop index, Command character }
     c,c1:char;
 begin
   cp:=1;

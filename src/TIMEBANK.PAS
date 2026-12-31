@@ -1,3 +1,4 @@
+{ Caller time deposits and withdrawals. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Various miscellaneous functions used by the BBS. }
@@ -19,6 +20,7 @@ const
 
 implementation
 
+{ Deposit unused session time. }
 procedure deposit(s:astr);
 const
   Deposit:integer = 0;
@@ -64,10 +66,11 @@ begin
           end;
 end;
 
+{ Withdraw banked time for this call. }
 procedure withdraw(s:astr);
 var
-  MaxWith:word;
-  Withdrawal:integer;
+  MaxWith:word;  { Argument to FormattedTime }
+  Withdrawal:integer;  { Requested banked minutes }
 begin
   MaxWith := value(s);
   nl;

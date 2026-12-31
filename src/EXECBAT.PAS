@@ -1,3 +1,4 @@
+{ Batch command execution. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit execbat;
@@ -7,8 +8,8 @@ interface
 uses crt, dos, overlay, common, myio;
 
 var
-  sx,sy:byte;
-  savcurwind:integer;
+  sx,sy:byte;  { Saved cursor position }
+  savcurwind:integer;  { Saved text window }
 
 procedure ExecWindow(var ok:boolean; dir,batline:astr; oklevel:integer;
                      var rcode:byte);
@@ -24,20 +25,21 @@ procedure NewInt21;
 implementation
 
 var
-  CurInt21 : Pointer;
-  WindPos : Word;
-  WindLo : Word;
-  WindHi : Word;
-  WindAttr : Byte;
+  CurInt21 : Pointer;  { Pointer to cur int21 }
+  WindPos : Word;  { Saved console window state }
+  WindLo : Word;  { Saved console window state }
+  WindHi : Word;  { Saved console window state }
+  WindAttr : Byte;  { Saved console window state }
 
   {$L EXECWIN}
   procedure SetCsInts; external;
   procedure NewInt21; external;
 
+{ Run a command in the execution window. }
 procedure ExecWindow(var ok:boolean; dir,batline:astr; oklevel:integer;
                     var rcode:byte);
-var oldwindowon:boolean;
-    oldcurwindow:byte;
+var oldwindowon:boolean;  { Saved general.windowon }
+    oldcurwindow:byte;  { Saved general.curwindow }
     s:string[1];
 
     {-Exec a program in a window}
@@ -125,15 +127,16 @@ var oldwindowon:boolean;
     gotoxy(sx,sy);
   end;
 
+{ Run a batch command and collect its exit status. }
 procedure execbatch(var ok:boolean;     { result                     }
                     dir:astr;           { directory takes place in   }
                     batline:astr;       { .BAT file line to execute  }
                     oklevel:integer;    { DOS errorlevel for success }
                     var rcode:byte;     { errorlevel returned }
                     windowed:boolean);  { windowed? }
-var bfp:text;
-    odir:astr;
-    bname:string[20];
+var bfp:text;  { Stream for bname }
+    odir:astr;  { Original working directory }
+    bname:string[20];  { System name }
 begin
   bname:='TEMP'+cstr(node)+'.BAT';
   getdir(0,odir);
@@ -170,6 +173,7 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Run a command through the DOS shell. }
 procedure shel(s:astr);
 begin
   savcurwind:=general.curwindow;
@@ -181,6 +185,7 @@ begin
   textbackground(0); textcolor(7); writeln;
 end;
 
+{ Run a command through the DOS shell. }
 procedure shel2(x:boolean);
 begin
     clrscr;

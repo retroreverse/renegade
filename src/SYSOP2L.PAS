@@ -1,3 +1,4 @@
+{ Archive configuration. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - File and Archive Setup }
@@ -12,6 +13,7 @@ procedure poarcconfig;
 
 implementation
 
+{ Format an archive command field. }
 function nt(s:astr):string;
 begin
   if s<>'' then nt:=s else nt:='*None*';
@@ -27,17 +29,19 @@ begin
   end;
 end;
 
+{ Format an alternate archive field. }
 function nt2(i:integer):string;
 begin
   if i<>-1 then nt2:=cstr(i) else nt2:='-1 (ignores)';
 end;
 
+{ Edit archive formats and command lines. }
 procedure poarcconfig;
-var ii,i2,numarcs:integer;
+var ii,i2,numarcs:integer;  { Number of archive formats }
     c:char;
     s:astr;
     bb:byte;
-    changed:boolean;
+    changed:boolean;  { Unsaved edits }
 begin
   numarcs:=1;
   while (general.filearcinfo[numarcs].ext<>'') and (numarcs<=maxarcs) do

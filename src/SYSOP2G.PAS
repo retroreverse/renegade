@@ -1,3 +1,4 @@
+{ New user and automatic validation settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration -  New user stuff }
@@ -14,14 +15,16 @@ implementation
 
 uses sysop3;
 
+{ Modify a single validation entry. }
 procedure editone(level:char);
-var done:boolean;
+var done:boolean;  { Loop exit flag }
     c:char;
     b:byte;
     i:integer;
     s:string[30];
 
 
+  { Show access restriction flags. }
   function show_arflags:string;
   var c:char;
       s:string[26];
@@ -35,6 +38,7 @@ var done:boolean;
     show_arflags:=s;
   end;
 
+  { List account restrictions. }
   function show_restric:string;
   var r:uflags;
       s:string[15];
@@ -56,6 +60,7 @@ var done:boolean;
     show_restric:=s;
   end;
 
+  { Toggle a user access flag. }
   procedure autoswac(r:uflags);
   begin
     if r in general.validation[level].newac then
@@ -64,6 +69,7 @@ var done:boolean;
       general.validation[level].newac := general.validation[level].newac + [r]
   end;
 
+  { Apply the access flag identified by a letter. }
   procedure autoacch(c:char);
   begin
     case c of
@@ -194,10 +200,11 @@ begin
   until (done) or (hangup);
 end;
 
+{ Edit new user and validation defaults. }
 procedure ponewauto;
 var
   c:char;
-  Index:char;
+  Index:char;  { Current entry number }
 begin
   c := #0;
   repeat

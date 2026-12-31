@@ -1,3 +1,4 @@
+{ Message area editor. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Message base editor}
@@ -16,12 +17,14 @@ implementation
 
 uses file0, sysop1, mail0;
 
+{ Edit message areas. }
 procedure boardedit;
-var f1:file;
+var f1:file;  { Working binary file }
     s,s1:astr;
     i1,i2,ii:integer;
     c:char;
 
+  { Delete an area definition. }
   procedure bed(x:integer);
   var i,j:integer;
   begin
@@ -40,8 +43,10 @@ var f1:file;
     Lasterror := IOResult;
   end;
 
+  { Insert an area definition. }
   procedure bei(x:integer);
   var i,j,k,l,q,nq:integer;
+    { Read the selected board. }
     procedure getboard;
     begin
       fillchar(memboard,sizeof(memboard),0);
@@ -122,8 +127,9 @@ var f1:file;
     Lasterror := IOResult;
   end;
 
+  { Move an area in the list. }
   procedure bep(x,y:integer);
-  var tempboard:boardrec;
+  var tempboard:boardrec;  { Message area settings }
       i,j,k:integer;
   begin
     k:=y; if (y>x) then dec(y);
@@ -144,6 +150,7 @@ var f1:file;
     Lasterror := IOResult;
   end;
 
+  { Format the selected flag state. }
   function flagstate(mb:boardrec):string;
   var s:string[5];
   begin
@@ -158,6 +165,7 @@ var f1:file;
     flagstate:=s;
   end;
 
+  { Edit network flags. }
   function netflags(mb:boardrec):string;
   var s:string[6];
   begin
@@ -173,6 +181,7 @@ var f1:file;
     netflags:=s;
   end;
 
+  { Read a color attribute. }
   procedure incolor(msg:astr; var i:byte);
   begin
     prompt('^1Enter new '+msg+' color (0-9) : ');
@@ -181,19 +190,21 @@ var f1:file;
     if ((s<>'') and (s[1] in ['0'..'9'])) then i:=ord(s[1])-48;
   end;
 
+  { Read message area details. }
   procedure getbrdspec(var s:astr);
   begin
       s:=fexpand(general.msgpath+memboard.filename+'.HDR');
   end;
 
+  { Modify the selected area. }
   procedure bem;
-  var f:file;
-      dirinfo:searchrec;
+  var f:file;  { Working binary file }
+      dirinfo:searchrec;  { DOS directory search result }
       s,s1,s2,s3:string[80];
-      xloaded,i,i1,i2,ii:integer;
+      xloaded,i,i1,i2,ii:integer;  { Loaded entry number }
       c,c1:char;
       b:byte;
-      changed,err:boolean;
+      changed,err:boolean;  { Unsaved edits, I/O or processing error }
   begin
     xloaded:=-1;
     reset(MBasesFile);
@@ -513,6 +524,7 @@ var f1:file;
     Lasterror := IOResult;
   end;
 
+  { Edit an individual area setting. }
   procedure bepi;
   var i,j:integer;
   begin
@@ -528,6 +540,7 @@ var f1:file;
     end;
   end;
 
+  { Select anonymous posting policy. }
   function anont(a:anontyp):string;
   begin
     case a of

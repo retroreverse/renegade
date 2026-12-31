@@ -1,3 +1,4 @@
+{ Session accounting and daily maintenance. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Maintenance functions }
@@ -19,26 +20,28 @@ uses Email, Bulletin, mail7, ShortMsg, cuser, Vote, Event, Automsg;
 
 type
   CallerEntry = record
-    Caller:longint;
-    UserName:string[36];
-    UserID:integer;
-    Location:string[30];
-    Speed:string[5];
-    Login:string[8];
-    Day:word;
-    NewUser:boolean;
+    Caller:longint;  { Caller identification }
+    UserName:string[36];  { Account name }
+    UserID:integer;  { Caller identifier }
+    Location:string[30];  { Caller location }
+    Speed:string[5];  { Connection rate }
+    Login:string[8];  { Login time }
+    Day:word;  { Calendar fields }
+    NewUser:boolean;  { First call indicator }
   end;
 
+{ Update account data at login. }
 procedure LogonMaint;
 var
-  LastCallerFile:file of CallerEntry;
-  LastCaller:CallerEntry;
-  lcts,vna,z:integer;
-  Year,Month,Day,DayOfWeek:word;
-  bsince:boolean;
+  LastCallerFile:file of CallerEntry;  { File of caller entry records }
+  LastCaller:CallerEntry;  { Most recent caller data }
+  lcts,vna,z:integer;  { Last call timestamp }
+  Year,Month,Day,DayOfWeek:word;  { Calendar fields }
+  bsince:boolean;  { Birthday since last call }
   c:char;
   s:astr;
 
+  { Check the caller birthday. }
   function CheckBirthday:boolean;
   var
     x:longint;
@@ -53,16 +56,19 @@ var
       CheckBirthday := FALSE;
   end;
 
+  { Display birthday information. }
   procedure showbday(s:astr);
   begin
     if (bsince) then printf('bdys'+s);      {* birthday occured SINCE laston *}
     if (nofile) then printf('bday'+s);      {* birthday TODAY *}
   end;
 
+  { Compute time reserved for upcoming events. }
   procedure findchoptime;
-  var lng,lng2,lng3:longint;
-      eventnum:byte;
+  var lng,lng2,lng3:longint;  { Data length, Intermediate totals }
+      eventnum:byte;  { Selected event }
 
+    { Calculate time spent online. }
     procedure onlinetime;
     begin
       printf('revent'+cstr(eventnum));
@@ -322,9 +328,10 @@ begin
   fastLogon:=FALSE;
 end;
 
+{ Update account data at logout. }
 procedure LogoffMaint;
 var
-  i,tt:integer;
+  i,tt:integer;  { Transfer time }
 begin
   com_flush_tx;
 
@@ -385,9 +392,10 @@ begin
 
 end;
 
+{ Run the daily rollover. }
 procedure DailyMaint;
-var ul:text;
-    hf:file of historyrec;
+var ul:text;  { Stream for general.logspath }
+    hf:file of historyrec;  { File of history records }
     s,s1:astr;
     n,d:integer;
     x:smr;
@@ -555,9 +563,10 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Persist updated system totals. }
 procedure UpdateGeneral;
-var hf:file of historyrec;
-    history:historyrec;
+var hf:file of historyrec;  { File of history records }
+    history:historyrec;  { Daily totals }
     i:integer;
 begin
     assign(hf,general.datapath+'history.dat');

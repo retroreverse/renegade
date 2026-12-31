@@ -1,3 +1,4 @@
+{ Upload validation and credit. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file10;
@@ -18,9 +19,10 @@ implementation
 
 uses User, arcview, file0, file1, file2, file9, sysop3;
 
+{ Credit the uploader for the file. }
 procedure creditfile(var u:userrec; un:integer; var f:ulfrec; credit:boolean;
                      gotpts:longint);
-var rfpts:longint;
+var rfpts:longint;  { File credit before rounding }
 begin
   if (allcaps(f.stowner)<>allcaps(u.name)) then begin
      print('Uploader name does not match user name!');
@@ -57,14 +59,15 @@ begin
   saveurec(u,un);
 end;
 
+{ Modify a file entry. }
 procedure editfile(rn:integer;var c:char;noprompt,ispoints:boolean; var backup:boolean);
-var oldconf,vfo,dontshowlist,done,ok,espace,nospace:boolean;
-    f:ulfrec;
+var oldconf,vfo,dontshowlist,done,ok,espace,nospace:boolean;  { Loop control, cancellation and selection state }
+    f:ulfrec;  { File directory entry }
     s,s1,s2:string[80];
-    u:userrec;
-    v:verbrec;
-    ff:file;
-    i,x,dbn,oldfileboard:integer;
+    u:userrec;  { Caller account }
+    v:verbrec;  { Extended file description }
+    ff:file;  { Stream for memuboard.dlpath }
+    i,x,dbn,oldfileboard:integer;  { Previous selection to restore }
 begin
   seek(DirFile,rn); read(DirFile,f);
 
@@ -477,14 +480,15 @@ begin
   until (c in ['P','Q','N']) or (hangup) or (abort) or (next);
 end;
 
+{ Select file entries for editing. }
 procedure editfiles;
-var ff:file;
-    u:userrec;
-    fn,fd,s:astr;
-    fsize:longint;
-    rn,i,x:integer;
+var ff:file;  { Working binary file }
+    u:userrec;  { Caller account }
+    fn,fd,s:astr;  { File name }
+    fsize:longint;  { File size in bytes }
+    rn,i,x:integer;  { Record number }
     c:char;
-    BackUp:boolean;
+    BackUp:boolean;  { Argument to editfile }
 begin
   print(^M^J'File editor:');
   gfn(fn); abort:=FALSE; next:=FALSE;
@@ -511,18 +515,20 @@ begin
   end;
 end;
 
+{ Review uploaded files for validation. }
 procedure validatefiles;
 var i:integer;
     c:char;
-    isglobal,ispoints,noprompt,oldconf:boolean;
+    isglobal,ispoints,noprompt,oldconf:boolean;  { Process all areas, Adjust file credits, Suppress confirmation, Previous selection to restore }
 
+  { Review uploaded files for validation. }
   procedure valfiles(b:integer);
-  var u:userrec;
-      f:ulfrec;
+  var u:userrec;  { Caller account }
+      f:ulfrec;  { File directory entry }
       s:astr;
-      lng:longint;
-      oldboard,rn:integer;
-      BackUp, shownalready:boolean;
+      lng:longint;  { Data length }
+      oldboard,rn:integer;  { Previous selection to restore, Record number }
+      BackUp, shownalready:boolean;  { Argument to editfile, Entry already displayed }
   begin
     oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);

@@ -1,3 +1,4 @@
+{ BBS startup and session control. }
 { M 65520,0,655360}
 {$M 35500,0,85000}
 (*
@@ -64,13 +65,14 @@ Const
 
 Const ver = '5-11 Exp';
 
-Var ExitSave:Pointer;
-    ExecFirst:Boolean;
-    NewMenuCmd:Astr;
+Var ExitSave:Pointer;  { Previous exit handler }
+    ExecFirst:Boolean;  { Initial command state }
+    NewMenuCmd:Astr;  { Pending menu command }
 
+{ Handle a runtime error. }
 Procedure errorHandle;
 Var
-  t:text;
+  t:text;  { Output text stream }
   s:string[50];
 
 Begin
@@ -130,10 +132,11 @@ Begin
   end;
 end;
 
+{ Run the menu command loop. }
 Procedure MenuExec;
-Var cmd:Astr;
+Var cmd:Astr;  { Command text }
     i:Integer;
-    done:Boolean;
+    done:Boolean;  { Loop exit flag }
 
 Begin
   if (ExecFirst) then begin
@@ -155,12 +158,12 @@ const
   NeedToHangUp:boolean = FALSE;
 
 Var
-  OvrPath:Astr;
+  OvrPath:Astr;  { Path to overlays }
   i:Integer;
-  generalf:File of generalrec;
-  f:file of byte;
+  generalf:File of generalrec;  { File of general records }
+  f:file of byte;  { File of byte records }
   s:astr;
-  t:text;
+  t:text;  { Working text stream }
   x:byte;
 
 Begin

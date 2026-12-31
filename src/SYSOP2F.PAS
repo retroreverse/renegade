@@ -1,3 +1,4 @@
+{ File transfer settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - File Setup }
@@ -12,12 +13,13 @@ procedure pofilesconfig;
 
 implementation
 
+{ Configure file transfer rules. }
 procedure pofilesconfig;
 var s:string[80];
     i:integer;
     c:char;
     b:byte;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
   done:=FALSE;
   repeat

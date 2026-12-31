@@ -1,3 +1,4 @@
+{ Modem control and the waiting-for-call screen. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Waiting For Call screen }
@@ -14,7 +15,7 @@ procedure GetConnection;
 procedure WFCDraw;
 
 var
-  LastKeyPress:longint;
+  LastKeyPress:longint;  { Time of last keypress }
 
 const
   ANSWER_LENGTH=203;
@@ -243,6 +244,7 @@ uses boot,  sysop1, sysop2, sysop3, sysop4, User,
      Bulletin, cuser, doors, menus2, msgpack,
      multnode, Maint;
 
+{ Define waiting screen commands. }
 procedure wfcmdefine;
 begin
   etoday:=0; ptoday:=0;
@@ -279,13 +281,15 @@ begin
 end;
 
 
+{ Process an incoming connection. }
 procedure GetConnection;
 var
   rl,rl1:longint;
   s:astr;
-  Done:boolean;
+  Done:boolean;  { Loop exit flag }
   c:char;
 
+  { Decode a modem result code. }
   procedure GetResultCode(ResultCode:astr);
   var
     i:integer;
@@ -402,6 +406,7 @@ begin
     Speed := ActualSpeed;
 end;
 
+{ Draw the waiting screen. }
 procedure WFCDraw;
 var
   q:longint;
@@ -526,24 +531,26 @@ begin
   end;
 end;
 
+{ Service the console while waiting for a call. }
 procedure wfcmenus;
 var
-  u:userrec;
+  u:userrec;  { Caller account }
   WFCMessage,
   s:astr;
-  LastRing, LastMinute, rl2, LastInit:longint;
+  LastRing, LastMinute, rl2, LastInit:longint;  { Last ring value, Last minute value, Last modem initialization }
   i:integer;
   c,c2:char;
   InBox,RedrawWFC,PhoneOffHook,
-  CheckForConnection:boolean;
+  CheckForConnection:boolean;  { Check for connection flag }
 
+  { Send the modem initialization sequence. }
   procedure InitModem;
   var
     s:astr;
-    rl,rl1:longint;
+    rl,rl1:longint;  { Timer sample }
     c:char;
-    done:boolean;
-    try:integer;
+    done:boolean;  { Loop exit flag }
+    try:integer;  { Attempt counter }
   begin
     c:=#0;
     done:=FALSE;
@@ -598,6 +605,7 @@ var
     textattr := 7;
   end;
 
+  { Check the console password. }
   function cpw:boolean;
   var i:astr;
   begin
@@ -616,6 +624,7 @@ var
       cpw := TRUE;
   end;
 
+  { Take the modem off hook. }
   procedure takeoffhook(showit:boolean);
   begin
     if (not LocalioOnly) then begin
@@ -625,10 +634,11 @@ var
     end;
   end;
 
+  { Signal the operator. }
   procedure beephim;
   var
-    rl,rl1:longint;
-    ch:char;
+    rl,rl1:longint;  { Timer sample }
+    ch:char;  { Input character }
   begin
     takeoffhook(false);
     beepend:=FALSE;
@@ -645,6 +655,7 @@ var
     InitModem;
   end;
 
+  { Compact message storage. }
   procedure packallbases;
   begin
     clrscr;
@@ -654,9 +665,10 @@ var
     WFCDraw;
   end;
 
+  { Check for scheduled events that are due. }
   procedure chkevents;
-  var i,rcode:byte;
-      evf:file of eventrec;
+  var i,rcode:byte;  { Process exit status }
+      evf:file of eventrec;  { File of event records }
   begin
     if (checkevents(0) <> 0) then
     for i:=1 to numevents do

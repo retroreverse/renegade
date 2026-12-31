@@ -1,3 +1,4 @@
+{ Menu changes. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Menu command execution routines. }
@@ -15,6 +16,7 @@ implementation
 
 uses file0;
 
+{ Switch to the requested menu. }
 procedure dochangemenu(var done:boolean; var newmenucmd:astr;
                        c2:char; mstr:astr);
 var s,s1:astr;

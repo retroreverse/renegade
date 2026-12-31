@@ -1,3 +1,4 @@
+{ FidoNet address and nodelist lookup. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Nodelist Interface }
@@ -33,11 +34,11 @@ type
 			MsgFee, 										{ Cost to user to send				}
 			NodeFlags 	: Word; 				{ Node flags									}
 			ModemType,									{ Modem type									}
-			PassWord		: String [9];
-			Phone 			: String [39];
-			BName 			: String [39];
-			CName 			: String [39];
-			SName 			: String [39];
+			PassWord		: String [9];  { Access password }
+			Phone 			: String [39];  { Contact number }
+			BName 			: String [39];  { System name }
+			CName 			: String [39];  { Network location }
+			SName 			: String [39];  { Search name }
 			BaudRate		: Byte; 				{ Highest Baud Rate 					}
 			RecSize 		: Byte; 				{ Size of the node on file		}
 	 end;
@@ -70,7 +71,7 @@ type
 			IndxCnt 		: Integer;			{ Count of Items in block 		}
 			IndxStr 		: Word; 				{ Offset in block of 1st str	}
 											{ If IndxFirst is NOT -1, this is INode:	}
-			IndxRef 		: array [0..49] of IndxRefBlk;
+			IndxRef 		: array [0..49] of IndxRefBlk;  { Index reference }
 	 end;
 	LNodeBlk = record
 			IndxFirst 	: LongInt;			{ Pointer to next lower level }
@@ -78,9 +79,10 @@ type
 			IndxFLink 	: LongInt;			{ Pointer to next link				}
 			IndxCnt 		: Integer;			{ Count of Items in block 		}
 			IndxStr 		: Word; 				{ Offset in block of 1st str	}
-			LeafRef 		: array [0..49] of LeafRefBlk;
+			LeafRef 		: array [0..49] of LeafRefBlk;  { Leaf node reference }
 	end;
 
+{ Prompt for a network address. }
 function getnewaddr(s:astr; var zone,net,node,point:word):boolean;
 begin
 	getnewaddr:=FALSE;
@@ -100,6 +102,7 @@ begin
 	getnewaddr:=TRUE;
 end;
 
+{ Edit netmail attributes. }
 function netmail_attr(netattribute:netattribs):string;
 var s:string[80];
 begin
@@ -116,12 +119,13 @@ begin
 	netmail_attr:=s;
 end;
 
+{ Compare nodelist names. }
 function CompName (var ALine, Desire; L : Char) : Integer;
 
 var
-		Key 		: String[36];
-		Desired : String[36];
-		Len 		: Byte absolute L;
+		Key 		: String[36];  { Selection key }
+		Desired : String[36];  { Search key }
+		Len 		: Byte absolute L;  { Data length }
 begin
 		Key [0] := L;
 		Desired [0] := L;
@@ -132,18 +136,19 @@ begin
 						else CompName := 0;
 end;
 
+{ Compare network addresses. }
 function Compaddress (var ALine, Desire; L : Char) : Integer;
 type
 	NodeType = record
-		Zone	: Word;
-		Net 	: Word;
-		Node	: Word;
-		Point : Word;
+		Zone	: Word;  { FidoNet zone number }
+		Net 	: Word;  { FidoNet network number }
+		Node	: Word;  { Node number }
+		Point : Word;  { FidoNet point number }
 	end;
 var
-	Key:NodeType absolute ALine;
-	Desired:NodeType absolute Desire;
-	Count:Byte;
+	Key:NodeType absolute ALine;  { Selection key }
+	Desired:NodeType absolute Desire;  { Search key }
+	Count:Byte;  { Number of entries }
 	K:Integer;
 
 begin
@@ -163,14 +168,16 @@ begin
 	Compaddress := K;
 end;
 
+{ Resolve the destination address. }
 procedure GetNetAddress(var SysOpName:astr; var Zone,Net,Node,Point,Fee:word; GetFee:boolean);
 var
-	DataFile,NDXFile:file;
-	City, BBSName,s:string[36];
-	Location:longint;
-	DAT:DatRec;
-  Internet: boolean;
+	DataFile,NDXFile:file;  { Working binary file }
+	City, BBSName,s:string[36];  { City or locality, Board name }
+	Location:longint;  { Caller location }
+	DAT:DatRec;  { Record for dat }
+  Internet: boolean;  { Internet address selected }
 
+	{ Format the full node address. }
 	function FullNodeStr (NodeStr : astr) : String;
 	{ These constants are the defaults if the user does not specify them }
 	const
@@ -193,17 +200,18 @@ var
 		FullNodeStr := NodeStr;
 	end;
 
+	{ Build a network address. }
 	function MakeAddress (Z, Nt, N, P : Word) : String;
 		type
 			NodeType = record 			{ A node address type }
-				Len 	: Byte;
-				Zone	: Word;
-				Net 	: Word;
-				Node	: Word;
-				Point : Word;
+				Len 	: Byte;  { Data length }
+				Zone	: Word;  { FidoNet zone number }
+				Net 	: Word;  { FidoNet network number }
+				Node	: Word;  { Node number }
+				Point : Word;  { FidoNet point number }
 			end;
 	var
-		Address:NodeType;
+		Address:NodeType;  { Street address }
 		S2:String absolute Address;
 
 	begin
@@ -218,10 +226,11 @@ var
 		MakeAddress := S2;
 	end;
 
+	{ Build the nodelist search name. }
 	function MakeName (Name : astr):String;
 	var
 		Temp	: String[36];
-		Comma : String [2];
+		Comma : String [2];  { Comma text }
 
 	begin
 		Temp := Caps(Name);
@@ -233,19 +242,20 @@ var
 							+ Comma + Copy(Temp,1,Pos(' ',Temp) - 1) + #0;
 	end;
 
+	{ Unpack compressed nodelist data. }
 	procedure UnPk (S1:String; var S2:String; Count:Byte);
 
 	type
 		CharType = record
-			C1, C2 : Byte;
+			C1, C2 : Byte;  { Component bytes }
 		end;
 
 	var
 		U:CharType;
 		W1:Word absolute U;
 		I,J:Integer;
-		OBuf:array [0..2] of Char;
-		Loc1,Loc2:Byte;
+		OBuf:array [0..2] of Char;  { Data to copy }
+		Loc1,Loc2:Byte;  { Loc1 value, Secondary offset }
 
 	begin
 		S2 := '';
@@ -270,6 +280,7 @@ var
 		S2 [0] := Chr (Loc2);
 	end;
 
+{ Read node data. }
 function GetData (var F1 : File; SL : LongInt; var DAT : DATRec) : Boolean;
 
 type
@@ -289,14 +300,14 @@ type
 				CNameLen, 									{ Length of City/State Name 	}
 				PackLen,										{ Length of Packed String 		}
 				Baud				: Byte; 				{ Highest Baud Rate 					}
-				Pack				: array [1..160]
+				Pack				: array [1..160]  { Archive command template }
 												of Char;		{ The Packed String 					}
 		 end;
 
 var
-		DATA		: RealDATRec;
-		error 	: Boolean;
-		UnPack	: String[160];
+		DATA		: RealDATRec;  { Payload bytes }
+		error 	: Boolean;  { I/O or processing error }
+		UnPack	: String[160];  { Archive command template }
 
 begin
 		Seek (F1, SL);
@@ -322,6 +333,7 @@ begin
 					end;
 end;
 
+{ Look up a version 7 nodelist entry. }
 procedure Get7Node (var F 				: File;
 												SL				: LongInt;
 										var Buf);
@@ -332,6 +344,7 @@ begin
 end;
 
 
+{ Search the nodelist tree. }
 function BTree (var F1 : File; Desired : astr; Compare : CompProc) : LongInt;
 
 label Return;
@@ -413,6 +426,7 @@ Return :
 		BTree := FRec;
 end;
 
+{ Retrieve the selected node. }
 function Pull(var S:String; C:Char) : String;
 var
 	I:Byte;
@@ -567,6 +581,7 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Update network flags. }
 procedure ChangeFlags(var msgheader:mheaderrec);
 var
 	c:char;

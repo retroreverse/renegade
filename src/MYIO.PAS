@@ -1,3 +1,4 @@
+{ Local windows, cursor control and input fields. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R+,S-,V-}
 
 unit myio;
@@ -26,24 +27,24 @@ const
   infield_normal_exited:boolean=FALSE;
 
 var
-  wind:windowrec;
-  MonitorType:byte absolute $0000:$0449;
-  ScreenAddr : ScreenType absolute $B800:$0000;
-  MScreenAddr : ScreenType absolute $B000:$0000;
-  ScreenSize:integer;
+  wind:windowrec;  { Saved text window }
+  MonitorType:byte absolute $0000:$0449;  { Display adapter type }
+  ScreenAddr : ScreenType absolute $B800:$0000;  { Video memory address }
+  MScreenAddr : ScreenType absolute $B000:$0000;  { Video memory address }
+  ScreenSize:integer;  { Video buffer size }
   MaxDisplayRows,
-  MaxDisplayCols:byte;
+  MaxDisplayCols:byte;  { Screen width in columns }
   infield_out_fgrd,
   infield_out_bkgd,
   infield_inp_fgrd,
-  infield_inp_bkgd:byte;
+  infield_inp_bkgd:byte;  { Input field background }
   infield_last_arrow,
-  infield_last_normal:byte;
-  infield_only_allow:string;
-  infield_special_function_proc:infield_special_function_proc_rec;
-  infield_special_function_keys:string;
-  infield_arrow_exit_types:string;
-  infield_normal_exit_keys:string;
+  infield_last_normal:byte;  { Last normal exit key }
+  infield_only_allow:string;  { Permitted input characters }
+  infield_special_function_proc:infield_special_function_proc_rec;  { Record for infield special function proc }
+  infield_special_function_keys:string;  { Keys passed to the callback }
+  infield_arrow_exit_types:string;  { Arrow keys that leave the field }
+  infield_normal_exit_keys:string;  { Keys that complete input }
 
 procedure update_logo(var Addr1,Addr2; BlkLen:Integer);
 procedure cursoron(b:boolean);
@@ -63,6 +64,7 @@ procedure removewindow(var wind:windowrec);
 
 implementation
 
+{ Enable the hardware cursor. }
 procedure cursoron(b:boolean); assembler;
 asm
   cmp b, 1
@@ -78,18 +80,21 @@ asm
   int 10h
 end;
 
+{ Edit a field on the local screen. }
 procedure infield1(x,y:byte; var s:astr; len:byte);
-var os:astr;
+var os:astr;  { Original string }
     i,p,z:integer;
-    sta,sx,sy:byte;
+    sta,sx,sy:byte;  { Saved cursor position }
     c:char;
-    ins,done,nokeyyet:boolean;
+    ins,done,nokeyyet:boolean;  { Insert mode enabled, Loop exit flag, Waiting for input }
 
+  { Move to the current input position. }
   procedure gocpos;
   begin
     gotoxy(x+p-1,y);
   end;
 
+  { Handle an arrow key leaving the field. }
   procedure exit_w_arrow;
   var i:integer;
   begin
@@ -105,6 +110,7 @@ var os:astr;
       s:=os;
   end;
 
+  { Finish normal field entry. }
   procedure exit_w_normal;
   var i:integer;
   begin
@@ -248,16 +254,19 @@ begin
   infield_normal_exit_keydefs:=FALSE;
 end; 
 
+{ Edit a field on the local screen. }
 procedure infielde(var s:astr; len:byte);
 begin
   infield1(wherex,wherey,s,len);
 end;
 
+{ Edit a field on the local screen. }
 procedure infield(var s:astr; len:byte);
 begin
   s:=''; infielde(s,len);
 end;
 
+{ Ask for confirmation. }
 function l_yn:boolean;
 var c:char;
 begin
@@ -271,16 +280,18 @@ begin
   end;
 end;
 
+{ Ask for confirmation. }
 function l_pynq(const s:astr):boolean;
 begin
   textcolor(4); write(s); textcolor(11);
   l_pynq:=l_yn;
 end;
 
+{ Write color-coded text to the console. }
 procedure cwrite(const s:astr);
 var i:byte;
     c:char;
-    lastb,lastc:boolean;
+    lastb,lastc:boolean;  { Previous display attribute }
 begin
   lastb:=FALSE; lastc:=FALSE;
   for i:=1 to length(s) do begin
@@ -302,14 +313,16 @@ begin
   end;
 end;
 
+{ Write color-coded text to the console. }
 procedure cwriteat(x,y:integer; const s:astr);
 begin
   gotoxy(x,y);
   cwrite(s);
 end;
 
+{ Measure visible text without formatting codes. }
 function cstringlength(const s:astr):integer;
-var len,i:integer;
+var len,i:integer;  { Data length }
 begin
   len:=length(s); i:=1;
   while (i<=length(s)) do begin
@@ -319,6 +332,7 @@ begin
   cstringlength:=len;
 end;
 
+{ Center text in the available width. }
 procedure cwritecentered(y:integer; const s:astr);
 begin
   cwriteat(40-(cstringlength(s) div 2),y,s);
@@ -329,9 +343,10 @@ end;
  *  ³ 1 ³   º 2 º   ° 3 °   ± 4 ±   ² 5 ²   Û 6 Û   º 7 º  ³ 8 ³
  *  ÀÄÄÄÙ   ÈÍÍÍ¼   °°°°°   ±±±±±   ²²²²²   ÛÛÛÛÛ   ÓÄÄÄ½  ÔÍÍÍ¾
  *}
+{ Draw a text-mode border. }
 procedure box(linetype,TLX,TLY,BRX,BRY:integer);
 var i:integer;
-    TL,TR,BL,BR,hline,vline:char;
+    TL,TR,BL,BR,hline,vline:char;  { Horizontal border, Vertical border }
 begin
   window(1,1,MaxDisplayCols,MaxDisplayRows);
   case linetype of
@@ -397,6 +412,7 @@ begin
                   else window(TLX,TLY,BRX,BRY);
 end;
 
+{ Save the current text screen. }
 procedure savescreen(var wind:windowrec);
 begin
   if (MonitorType = 7) then
@@ -405,6 +421,7 @@ begin
     move(ScreenAddr[0],Wind[0],ScreenSize);
 end;
 
+{ Select a text window. }
 procedure setwindow(var wind:windowrec; TLX,TLY,BRX,BRY,tcolr,bcolr,boxtype:integer);
 begin
   savescreen(wind);                        { save under window }
@@ -415,6 +432,7 @@ begin
   box(boxtype,TLX,TLY,BRX,BRY);            { Set the border }
 end;
 
+{ Restore the previous window. }
 procedure removewindow(var wind:windowrec);
 begin
   if (MonitorType = 7) then
@@ -423,6 +441,7 @@ begin
     move(Wind[0],ScreenAddr[0],ScreenSize);
 end;
 
+{ Refresh the screen logo. }
 procedure update_logo(var Addr1,Addr2; BlkLen:Integer);
 begin
   inline (

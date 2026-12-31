@@ -1,3 +1,4 @@
+{ Batch archive testing, comments and conversion. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit archive2;
@@ -15,23 +16,26 @@ uses archive1, archive3, file0, file1, arcview, file9, file11, execbat;
 const
   maxdoschrline=127;
 
+{ Dispatch the requested archive operation. }
 procedure doarccommand(cc:char);
 const maxfiles=100;
-var fl:array[1..maxfiles] of astr;
-    fn,s,s1,s2,os1,dstr,nstr,estr:astr;
-    atype,numfl,rn,i,j,x:integer;
+var fl:array[1..maxfiles] of astr;  { Archive file list }
+    fn,s,s1,s2,os1,dstr,nstr,estr:astr;  { File name, Drive, name and extension components }
+    atype,numfl,rn,i,j,x:integer;  { Archive format, Number of files, Record number }
     junk,bb:byte;
     c:char;
-    done,ok,ok1:boolean;
+    done,ok,ok1:boolean;  { Loop exit flag, Operation succeeded }
     fnx:boolean;          {* whether fn points to file out of Renegade .DIR list *}
-    wenttosysop,delbad:boolean;
-    f:ulfrec;
-    fi:file of byte;
-    v:verbrec;
-    c_files,c_oldsiz,c_newsiz,oldsiz,newsiz:longint;
+    wenttosysop,delbad:boolean;  { Directed to the sysop, Remove failed archives }
+    f:ulfrec;  { File directory entry }
+    fi:file of byte;  { File of byte records }
+    v:verbrec;  { Extended file description }
+    c_files,c_oldsiz,c_newsiz,oldsiz,newsiz:longint;  { Archive count, Original archive bytes, Repacked archive bytes, Saved siz, Size after conversion }
 
+  { Strip the directory from a path. }
   function stripname(i:astr):astr;
 
+    { Locate the next drive or directory separator. }
     function nextn:integer;
     var n:integer;
     begin
@@ -47,11 +51,12 @@ var fl:array[1..maxfiles] of astr;
     stripname := i;
   end;
 
+  { Add a file to the working list. }
   procedure addfl(fn:astr; b:boolean);
-  var rn,oldnumfl:integer;
-      f:ulfrec;
-      s,dstr,nstr,estr:astr;
-      dirinfo:searchrec;
+  var rn,oldnumfl:integer;  { Record number, Saved numfl }
+      f:ulfrec;  { File directory entry }
+      s,dstr,nstr,estr:astr;  { Drive, name and extension components }
+      dirinfo:searchrec;  { DOS directory search result }
   begin
     if (not b) then begin
       oldnumfl:=numfl;
@@ -86,11 +91,12 @@ var fl:array[1..maxfiles] of astr;
     end;
   end;
 
+  { Test the selected archives for errors. }
   procedure testfiles(b:integer; fn:astr; delbad:boolean);
-  var fi:file of byte;
-      f:ulfrec;
-      oldboard,rn,atype:integer;
-      ok:boolean;
+  var fi:file of byte;  { File of byte records }
+      f:ulfrec;  { File directory entry }
+      oldboard,rn,atype:integer;  { Previous selection to restore, Record number, Archive format }
+      ok:boolean;  { Operation succeeded }
   begin
     oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);
@@ -131,11 +137,12 @@ var fl:array[1..maxfiles] of astr;
     Lasterror := IOResult;
   end;
 
+  { Apply archive comments to selected files. }
   procedure cmtfiles(b:integer; fn:astr);
   var
-    f:ulfrec;
-    oldboard,rn,atype:integer;
-    ok:boolean;
+    f:ulfrec;  { File directory entry }
+    oldboard,rn,atype:integer;  { Previous selection to restore, Record number, Archive format }
+    ok:boolean;  { Operation succeeded }
   begin
     oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);
@@ -168,13 +175,14 @@ var fl:array[1..maxfiles] of astr;
     fileboard:=oldboard;
   end;
 
+  { Repack the selected archives. }
   procedure cvtfiles(b:integer; fn:astr; toa:integer;
                      var c_files,c_oldsiz,c_newsiz:longint);
-  var fi:file of byte;
-      f:ulfrec;
+  var fi:file of byte;  { File of byte records }
+      f:ulfrec;  { File directory entry }
       s:astr;
-      oldboard,rn,atype:integer;
-      ok:boolean;
+      oldboard,rn,atype:integer;  { Previous selection to restore, Record number, Archive format }
+      ok:boolean;  { Operation succeeded }
   begin
     oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);

@@ -1,3 +1,4 @@
+{ Local input, sysop shell and session logging. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S-,V-}
 
 unit common1;
@@ -21,6 +22,7 @@ procedure redrawforansi;
 
 implementation
 
+{ Check the supplied password. }
 function checkpw:boolean;
 var s:string[20];
 begin
@@ -44,10 +46,11 @@ begin
       sysoplog('--> SysOp Password Failure = '+s+' ***');
 end;
 
+{ Rebuild the accessible message and file area tables. }
 procedure newcomptables;
 var
   i:integer;
-  xreadboard,xreaduboard:integer;
+  xreadboard,xreaduboard:integer;  { Result of readboard, Result of readuboard }
 begin
   fillchar(ccboards[0], sizeof(ccboards), 0);
   fillchar(ccuboards[0], sizeof(ccuboards), 0);
@@ -103,6 +106,7 @@ begin
   loadfileboard(xreaduboard);
 end;
 
+{ Show or erase the wait prompt. }
 procedure wait(b:boolean);
 begin
   if (b) then
@@ -117,6 +121,7 @@ begin
     end;
 end;
 
+{ Prepare the session capture file. }
 procedure inittrapfile;
 begin
   if (general.globaltrap) or (trapactivity in thisuser.sflags) then trapping:=TRUE
@@ -136,10 +141,11 @@ begin
 end;
 
 
+{ Read a line from the local console. }
 procedure local_input1(var i:string; ml:integer; tf:boolean);
 var
   cp:integer;
-  cc:char;
+  cc:char;  { Command character }
 begin
   cp:=1;
   repeat
@@ -169,27 +175,31 @@ begin
   if (wherey<=hi(windmax)-hi(windmin)) then writeln;
 end;
 
+{ Read a line from the local console. }
 procedure local_input(var i:string; ml:integer);  (* Input uppercase only *)
 begin
   local_input1(i,ml,FALSE);
 end;
 
+{ Read a line from the local console. }
 procedure local_inputl(var i:string; ml:integer);   (* Input lower & upper case *)
 begin
   local_input1(i,ml,TRUE);
 end;
 
+{ Read one of the permitted local keys. }
 procedure local_onek(var c:char; ch:string);                    (* 1 key input *)
 begin
   repeat c:=upcase(readkey) until (pos(c,ch)>0);
   writeln(c);
 end;
 
+{ Open a DOS shell for the sysop. }
 procedure sysopshell;
 var
-  opath:string[80];
+  opath:string[80];  { Original directory }
   t:longint;
-  sx,sy,ret,bb:byte;
+  sx,sy,ret,bb:byte;  { Saved cursor position, Return code }
 begin
   bb:=curco;
   getdir(0,opath);
@@ -222,6 +232,7 @@ begin
     end;
 end;
 
+{ Repaint the console for ANSI mode. }
 procedure redrawforansi;
 begin
   if (dosansion) then begin dosansion:=FALSE; update_screen; end;

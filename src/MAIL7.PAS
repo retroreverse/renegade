@@ -1,3 +1,4 @@
+{ Offline mail and message area handling. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit mail7;
@@ -13,10 +14,11 @@ implementation
 
 uses mail0, Mail1, Email;
 
+{ List accessible message areas. }
 procedure mbaselist(ShowScan:boolean);
 var s:astr;
-    b,onlin,nd:integer;
-    oldboard:word;
+    b,onlin,nd:integer;  { Caller online status }
+    oldboard:word;  { Previous selection to restore }
 
 begin
   abort:=FALSE;
@@ -67,6 +69,7 @@ begin
   {initboard(board);}
 end;
 
+{ Switch the active message area. }
 procedure mbasechange(var done:boolean; var mstr:astr);
 var s:astr;
     i:integer;

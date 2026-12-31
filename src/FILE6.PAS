@@ -1,3 +1,4 @@
+{ Transfer protocols and batch downloads. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file6;
@@ -20,6 +21,7 @@ implementation
 
 uses execbat, file0, file1, file2, file9, file12, ShortMsg;
 
+{ Remove a queued download. }
 procedure delbatch(n:integer);
 var c:integer;
 begin
@@ -38,6 +40,7 @@ begin
     end;
 end;
 
+{ Test whether the protocol is available. }
 function okprot(prot:protrec; ul,dl,batch,resume:boolean):boolean;
 var s:astr;
 begin
@@ -58,6 +61,7 @@ begin
   okprot:=TRUE;
 end;
 
+{ List available transfer protocols. }
 function GetProts(ul, dl, batch, resume:boolean):string;
 var
   i:integer;
@@ -79,6 +83,7 @@ begin
   GetProts := Junk;
 end;
 
+{ List available transfer protocols. }
 procedure showprots(ul, dl, batch, resume:boolean);
 var
   i:integer;
@@ -115,10 +120,11 @@ begin
     end;
 end;
 
+{ Look up the selected protocol. }
 function findprot(c:char; ul,dl,batch,resume:boolean):integer;
 var s:astr;
     i:integer;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
   findprot:=-99;
   seek(xf,0);
@@ -153,19 +159,21 @@ begin
   end;
 end;
 
+{ Send the queued downloads. }
 procedure batchdl;
 var batfile,tfil:text;  {@4 file list file}
-    nfn,s:astr;
-    TransferTime:longint;
-    TSize,TSize1,cps:longint;
-    f:ulfrec;
-    oldboard,rn,tpts,tpts1,tnfils,tnfils1,n,p,toxfer:integer;
-    OldActivity, i:byte;
+    nfn,s:astr;  { Destination filename }
+    TransferTime:longint;  { Time spent transferring files }
+    TSize,TSize1,cps:longint;  { Transfer size, Characters per second }
+    f:ulfrec;  { File directory entry }
+    oldboard,rn,tpts,tpts1,tnfils,tnfils1,n,p,toxfer:integer;  { Previous selection to restore, Record number, Total points, Transfer subtotal, File count, Pending transfer size }
+    OldActivity, i:byte;  { Previous selection to restore }
     c:char;
-    v:verbrec;
-    Descriptions,AutoLogoff,swap,done1,dok,readlog,tofile:boolean;
-    u:userrec;
+    v:verbrec;  { Extended file description }
+    Descriptions,AutoLogoff,swap,done1,dok,readlog,tofile:boolean;  { Loop control, cancellation and selection state }
+    u:userrec;  { Caller account }
 
+  { Update batch accounting. }
   procedure addnacc(i:integer; s:astr);
   begin
     if (i <> -1) then
@@ -185,19 +193,22 @@ var batfile,tfil:text;  {@4 file list file}
     Lasterror := IOResult;
   end;
 
+  { Trim trailing spaces. }
   procedure chopoffspace(var s:astr);
   begin
     while s[1]=' ' do s:=copy(s,2,length(s)-1);
     if (pos(' ',s)<>0) then s:=copy(s,1,pos(' ',s)-1);
   end;
 
+  { Determine whether the transfer succeeded. }
   procedure figuresucc;
-  var filestr,statstr:astr;
-      foundit:boolean;
+  var filestr,statstr:astr;  { Transfer log filename field, Transfer log status field }
+      foundit:boolean;  { Match located }
 
+    { Determine whether the transfer succeeded. }
     function wasok:boolean;
     var i:integer;
-        foundcode:boolean;
+        foundcode:boolean;  { Matching result code found }
     begin
       foundcode:=FALSE;
       wasok:=FALSE;
@@ -301,6 +312,7 @@ var batfile,tfil:text;  {@4 file list file}
     end;
   end;
 
+  { Modify the transfer queue. }
   procedure editbatch;
   begin
     repeat
@@ -587,11 +599,12 @@ begin
   end;
 end;
 
+{ Display the download queue. }
 procedure listbatchfiles;
-var tot:record
-          Points:integer;
-          Size:longint;
-          Time:longint;
+var tot:record  { Buffer to initialize }
+          Points:integer;  { File credits }
+          Size:longint;  { File size in bytes }
+          Time:longint;  { Transfer time }
         end;
     s:astr;
     i:integer;
@@ -638,6 +651,7 @@ begin
   end;
 end;
 
+{ Remove selected downloads. }
 procedure removebatchfiles;
 var s:astr;
     i:integer;
@@ -661,6 +675,7 @@ begin
     until (s <> '?');
 end;
 
+{ Empty the transfer queue. }
 procedure clearbatch;
 begin
   nl;

@@ -1,3 +1,4 @@
+{ System options and prompts. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - Network }
@@ -14,6 +15,7 @@ implementation
 
 uses mail0, nodelist;
 
+{ Read a color attribute. }
 procedure incolor(msg:astr; var i:byte);
 var c:char;
 begin
@@ -23,11 +25,12 @@ begin
 end;
 
 
+{ Configure FidoNet settings. }
 procedure pofido;
 var
   c:char;
-  cc:integer;
-  done,changed:boolean;
+  cc:integer;  { Command character }
+  done,changed:boolean;  { Loop exit flag, Unsaved edits }
 begin
 	done:=FALSE;
 	repeat

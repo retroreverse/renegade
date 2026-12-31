@@ -1,3 +1,4 @@
+{ Menu and command editor. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { SysOp functions: Menu editor }
@@ -8,8 +9,8 @@ interface
 
 uses crt, dos, overlay, common;
 
-var menuchanged:boolean;
-    x,y:integer;
+var menuchanged:boolean;  { Unsaved edits }
+    x,y:integer;  { Selected entry, Command index }
 
 const showcmdtype:integer=1;
       menudata:boolean=FALSE;
@@ -20,14 +21,16 @@ implementation
 
 uses sysop7m, file9, menus2, sysop1;
 
+{ Edit menu definitions and commands. }
 procedure menu_edit;
 var i:integer;
     c:char;
-    filv:text;
-    s,scurmenu:astr;
+    filv:text;  { Working text stream }
+    s,scurmenu:astr;  { Saved menu selection }
 
+  { Create a menu file. }
   procedure makenewfile(fn:astr);                 (* make a new command list *)
-  var f:text;
+  var f:text;  { Output text stream }
   begin
     assign(f,fn);
     rewrite(f);
@@ -61,6 +64,7 @@ var i:integer;
     Lasterror := IOResult;
   end;
 
+  { Initialize a menu command. }
   procedure newcmd(n:integer);                          { new command stuff }
   begin
     with MenuCommand^[n] do begin
@@ -74,11 +78,13 @@ var i:integer;
     end;
   end;
 
+  { Move the selected menu entry. }
   procedure moveinto(i1,i2:integer);
   begin
     MenuCommand^[i1]:=MenuCommand^[i2];
   end;
 
+  { Show menu entries. }
   procedure mes;
   var s:astr;
       i:integer;
@@ -130,6 +136,7 @@ var i:integer;
     Lasterror := IOResult;
   end;
 
+  { Delete a menu entry. }
   procedure med;
   begin
     prt('Delete menu file: '); mpl(8); input(s,8);
@@ -143,6 +150,7 @@ var i:integer;
     end;
   end;
 
+  { Insert a menu entry. }
   procedure mei;
   begin
     prt('Insert menu file: '); mpl(8); input(s,8);
@@ -154,12 +162,14 @@ var i:integer;
       end;
   end;
 
+  { Modify a menu entry. }
   procedure mem;
   var i,j,k:integer;
       c:char;
       b:byte;
       bb:boolean;
 
+    { Delete a command. }
     procedure memd(i:integer);                   (* delete command from list *)
     var x:integer;
     begin
@@ -169,6 +179,7 @@ var i:integer;
       end;
     end;
 
+    { Insert a command. }
     procedure memi(i,y:integer);             (* insert a command into the list *)
     var x:integer;
         s:astr;
@@ -184,6 +195,7 @@ var i:integer;
       end;
     end;
 
+    { Reposition a command. }
     procedure memp;
     var i,j,k:integer;
     begin
@@ -201,6 +213,7 @@ var i:integer;
       end;
     end;
 
+    { Show the flag letter or a dash. }
     function sfl(b:boolean; c:char):char;
     begin
       if (b) then sfl:=c else sfl:='-';

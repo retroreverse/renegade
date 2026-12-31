@@ -1,3 +1,4 @@
+{ Transfer limits, logging and protocol invocation. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file8;
@@ -16,6 +17,7 @@ implementation
 
 uses file0, file2, file6, file12, execbat;
 
+{ Sound the terminal bell. }
 procedure abeep;
 var a,b,c,i,j:integer;
 begin
@@ -38,11 +40,12 @@ begin
   end;
 end;
 
+{ Check the caller's download allowance. }
 function CheckFileRatio(q:longint):integer;
 var i:longint;
     r:real;
-    j,TempFileRatio:integer;
-    BadRatio, DailyLimits:boolean;
+    j,TempFileRatio:integer;  { Saved file ratio }
+    BadRatio, DailyLimits:boolean;  { Transfer ratio exceeded, Daily transfer restrictions }
 begin
   DailyLimits := FALSE;
   if (numbatchfiles > 0) then
@@ -105,11 +108,12 @@ begin
 
 end;
 
+{ Add a file to the transfer queue. }
 procedure batchadd(fname:astr);
 var
-  ff:ulfrec;
-  slrn,rn:integer;
-  slfn:astr;
+  ff:ulfrec;  { File directory entry }
+  slrn,rn:integer;  { Saved transfer log entry, Record number }
+  slfn:astr;  { Saved transfer log entry }
   ffo:boolean;
 
 begin
@@ -170,6 +174,7 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Log the completed transfer. }
 procedure addtologupdown;
 var s:astr;
 begin
@@ -178,12 +183,13 @@ begin
   sysoplog(s);
 end;
 
+{ Send files through the selected protocol. }
 procedure send(fn:astr; CDROM, checkratio:boolean; var dok,kabort:boolean; addbatch:boolean; var TransferTime:longint);
 var
   cp,s:astr;
-  ProtocolNumber,i:integer;
-  OldActivity,errlevel:byte;
-  AutoLogoff, b,done1,foundit,junk:boolean;
+  ProtocolNumber,i:integer;  { Result of findprot }
+  OldActivity,errlevel:byte;  { Previous selection to restore, Process exit status }
+  AutoLogoff, b,done1,foundit,junk:boolean;  { Disconnect after transfer, Loop exit flag, Match located }
   c:char;
 
 begin
@@ -346,13 +352,14 @@ begin
   end;
 end;
 
+{ Receive files through the selected protocol. }
 procedure receive(fn:astr; Path:astr; ResumeFile:boolean;
                   var dok,kabort,addbatch:boolean;
                   var TransferTime:longint);
-var cp,s:astr;
-    ProtocolNumber,i:integer;
-    OldActivity,errlevel:byte;
-    b,done1,foundit,junk:boolean;
+var cp,s:astr;  { Result of FunctionalMCI }
+    ProtocolNumber,i:integer;  { Result of findprot }
+    OldActivity,errlevel:byte;  { Previous selection to restore, Process exit status }
+    b,done1,foundit,junk:boolean;  { Loop exit flag, Match located }
     c:char;
 begin
   done1:=FALSE;

@@ -1,3 +1,4 @@
+{ Voting configuration. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Voting editor, conference editor}
@@ -15,14 +16,16 @@ implementation
 
 uses vote;
 
+{ Modify ballot data. }
 procedure editvotes;
-var vfile:file of votingr;
+var vfile:file of votingr;  { File of votingr records }
     ii,i,j:integer;
-    topic:votingr;
-    u1:userrec;
+    topic:votingr;  { Voting topic }
+    u1:userrec;  { Caller account }
     c:char;
     s:astr;
 
+  { Remove a ballot. }
   procedure removevote(var u2:userrec);
   var j:integer;
   begin
@@ -30,6 +33,7 @@ var vfile:file of votingr;
       u2.vote[25]:=0;
   end;
 
+  { Edit available answers. }
   procedure editchoices;
   var j:integer;
   begin
@@ -112,9 +116,10 @@ var vfile:file of votingr;
     Lasterror := IOResult;
   end;
 
+  { Edit voting topics. }
   procedure edittopics;
-  var changed:boolean;
-      xloaded:integer;
+  var changed:boolean;  { Unsaved edits }
+      xloaded:integer;  { Loaded entry number }
       j:integer;
 
   begin
@@ -294,6 +299,7 @@ begin
   close(vfile);
 end;
 
+{ Edit conference settings. }
 procedure confeditor;
 var i:integer;
     c:char;

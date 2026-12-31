@@ -1,3 +1,4 @@
+{ System logs and activity reports. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 {  SysOp functions: change user, history, show logs, showmenu cmds }
@@ -16,6 +17,7 @@ implementation
 
 uses User, menus2, timefunc;
 
+{ Select a caller for review. }
 procedure chuser;
 var
     i:integer;
@@ -39,12 +41,14 @@ begin
   end;
 end;
 
+{ Show activity history. }
 procedure history;
-var zf:file of historyrec;
-    d1:historyrec;
+var zf:file of historyrec;  { File of history records }
+    d1:historyrec;  { Daily totals }
     s:astr;
     i:integer;
 
+  { Format a right-aligned text field. }
   function mrnn(i:longint; l:integer):astr;
   begin
     mrnn:=mrn(cstr(i),l);
@@ -93,9 +97,10 @@ begin
   end;
 end;
 
+{ Review system log entries. }
 procedure showlogs;
 var s:astr;
-    day:integer;
+    day:integer;  { Calendar fields }
 begin
   print(^M^J'SysOp Logs available for up to '+cstr(general.backsysoplogs)+' days ago.');
   prt('Date (MM/DD/YY) or # days ago (0-'+cstr(general.backsysoplogs)+') [0] : ');

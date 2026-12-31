@@ -1,3 +1,4 @@
+{ Door drop files and external program launch. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { Door procedures }
@@ -14,17 +15,20 @@ implementation
 
 uses execbat, event;
 
+{ Write the PCBOARD.SYS drop file. }
 procedure write_pcboard_sys(rname:boolean);
-var fp:file;
+var fp:file;  { Working binary file }
     s:string[50];
-    un:string[50];
+    un:string[50];  { Account number }
     i:integer;
 
+{ Write the string bytes to the drop file. }
 procedure dump(x:string);
 begin
   blockwrite(fp,x[1],length(x));
 end;
 
+{ Encode a Boolean for the drop file. }
 procedure write_boolean(x:boolean);
 begin
   if x then s:='-1' else s:=' 0';
@@ -90,9 +94,10 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Write the DORINFO1.DEF drop file. }
 procedure write_dorinfo1_def(rname:boolean);  (* RBBS-PC's DORINFO1.DEF *)
-var fp:text;
-    first,last:astr;
+var fp:text;  { Stream for liner.doorpath }
+    first,last:astr;  { Range boundary }
     s:astr;
 begin
   assign(fp,liner.doorpath+'dorinfo1.def');
@@ -137,8 +142,9 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Write the DOOR.SYS drop file. }
 procedure write_door_sys(rname:boolean);    (* GAP's DOOR.SYS *)
-var fp:text;
+var fp:text;  { Stream for liner.doorpath }
     i:integer;
     s:astr;
 begin
@@ -214,11 +220,13 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Write the CHAIN.TXT drop file. }
 procedure write_chain_txt;
-var fp:text;
-    tused:longint;
+var fp:text;  { Working text stream }
+    tused:longint;  { Elapsed session time }
     s:string[20];
 
+  { Encode a Boolean for the drop file. }
   function bo(b:boolean):astr;
   begin
     if b then bo:='1' else bo:='0';
@@ -264,10 +272,12 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Write the CALLINFO.BBS drop file. }
 procedure write_callinfo_bbs(rname:boolean);
-var fp:text;
+var fp:text;  { Working text stream }
 		s:astr;
 
+  { Encode a Boolean for the drop file. }
   function bo(b:boolean):astr;
   begin
     if b then bo:='1' else bo:='0';
@@ -331,8 +341,9 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Write the SFDOORS.DAT drop file. }
 procedure write_sfdoors_dat(rname:boolean);   { Spitfire SFDOORS.DAT }
-var fp:text;
+var fp:text;  { Stream for liner.doorpath }
     s:astr;
 begin
   assign(fp,liner.doorpath+'SFDOORS.DAT');
@@ -390,13 +401,14 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Prepare the caller's session and run a door. }
 procedure dodoorfunc(kind:char; cline:astr);
 var
-    DoorTime:longint;
+    DoorTime:longint;  { Result of getpackdatetime }
     s:astr;
-    OldActivity,retcode:byte;
-    oldavailable,realname:boolean;
-    u:userrec;
+    OldActivity,retcode:byte;  { Previous selection to restore, Command exit status }
+    oldavailable,realname:boolean;  { Saved Navail, Caller name on record }
+    u:userrec;  { Caller account }
 begin
   realname:=FALSE;
   if (sqoutsp(cline) = '') and (incom) then exit;

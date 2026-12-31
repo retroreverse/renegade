@@ -1,3 +1,4 @@
+{ File area records and path checks. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 unit file0;
@@ -29,6 +30,7 @@ procedure verbfileinfo(var pt:longint; editing:boolean);
 
 implementation
 
+{ Align file information for display. }
 function align(fn:astr):astr;
 var f,e:astr; c,c1:integer;
 begin
@@ -47,6 +49,7 @@ begin
   align:=f+'.'+e;
 end;
 
+{ Check for an invalid download directory. }
 function baddlpath:boolean;
 begin
   if (badfpath) and aacs(memuboard.acs) then begin
@@ -59,6 +62,7 @@ begin
   baddlpath:=badfpath;
 end;
 
+{ Check for an invalid upload directory. }
 function badulpath:boolean;
 begin
   if (badufpath) then begin
@@ -71,8 +75,9 @@ begin
   badulpath:=badufpath;
 end;
 
+{ Check that the directory exists. }
 function existdir(fn:astr):boolean;
-var dirinfo:searchrec;
+var dirinfo:searchrec;  { DOS directory search result }
 begin
   while (fn[length(fn)] = '\') do
     dec(fn[0]);
@@ -85,10 +90,11 @@ begin
     end;
 end;
 
+{ Initialize the active file area. }
 procedure initfileboard; { loads in memuboard ... }
 var
   s:astr;
-  Index:integer;
+  Index:integer;  { Current entry number }
 begin
   loadfileboard(fileboard);
   s:=memuboard.dlpath;
@@ -168,6 +174,7 @@ begin
   bnp:=FALSE;
 end;
 
+{ Display details of the selected file. }
 procedure fileinfo(var f:ulfrec; editing:boolean);
 var
   s:astr;
@@ -217,6 +224,7 @@ begin
     end;
 end;
 
+{ Fit text to the available columns. }
 function fit(f1,f2:astr):boolean;
 var tf:boolean; c:byte;
 begin
@@ -227,6 +235,7 @@ begin
   fit:=tf;
 end;
 
+{ Extract the file name. }
 procedure gfn(var fn:astr);
 begin
   print(fstring.gfnline1);
@@ -235,12 +244,14 @@ begin
   fn:=align(fn);
 end;
 
+{ Recognize a GIF description. }
 function isgifdesc(d:astr):boolean;
 begin
   isgifdesc:=((d[1] = '(') and (pos('x',d) in [1..7]) and
               (pos('c)',d)<>0));
 end;
 
+{ Check for a GIF filename extension. }
 function isgifext(fn:astr):boolean;
 begin
   fn:=align(stripname(sqoutsp(fn)));
@@ -248,32 +259,37 @@ begin
   isgifext:=(fn='GIF');
 end;
 
+{ Check upload status. }
 function isul(s:astr):boolean;
 begin
   isul:=((pos('/',s)<>0) or (pos('\',s)<>0) or (pos(':',s)<>0) or (pos('|',s)<>0));
 end;
 
+{ Check a filename against wildcard rules. }
 function iswildcard(s:astr):boolean;
 begin
   iswildcard:=((pos('*',s)<>0) or (pos('?',s)<>0));
 end;
 
+{ Find the first matching file. }
 procedure ffirst(fn:astr);
 begin
   FindFirst(fn, AnyFile, DirInfo);
   Found := DosError = 0;
 end;
 
+{ Advance to the next matching file. }
 procedure fnext;
 begin
   FindNext(DirInfo);
   Found := DosError = 0;
 end;
 
+{ Locate a file directory record. }
 procedure lrecno(fn:astr; var rn:integer);
 var
   c:integer;
-  f:ulfrec;
+  f:ulfrec;  { File directory entry }
 begin
   rn := 0;
   if (lrn <= filesize(DirFile)) and (lrn >= 0) then
@@ -294,10 +310,11 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Locate a file directory record. }
 procedure nrecno(fn:astr; var rn:integer);
 var
   c:integer;
-  f:ulfrec;
+  f:ulfrec;  { File directory entry }
 begin
   rn := 0;
   if (lrn < filesize(DirFile)) and (lrn >= -1) then
@@ -319,8 +336,9 @@ begin
   Lasterror := IOResult;
 end;
 
+{ Locate a file directory record. }
 procedure recno(fn:astr; var rn:integer);
-var f:ulfrec;
+var f:ulfrec;  { File directory entry }
     c:integer;
 begin
   fn:=align(fn);
@@ -338,11 +356,12 @@ begin
 end;
 
 
+{ Display details of the selected file. }
 procedure verbfileinfo(var pt:longint; editing:boolean);
-var v:verbrec;
+var v:verbrec;  { Extended file description }
     i:integer;
     s:astr;
-    vfo:boolean;
+    vfo:boolean;  { Extended description file was open }
 begin
   v.descr[1]:='';
   if (pt <> -1) then begin
@@ -377,11 +396,12 @@ begin
         printacr('^7   No extended description.^2 ('+cstr(pt)+')');
 end;
 
+{ Display the remaining delay. }
 procedure countdown;
 var
   i:word;
   c:char;
-  st:longint;
+  st:longint;  { Timer sample }
 begin
   print(^M^J^M^J'Hit [Enter] to logoff now.');
   print('Hit [Esc] to abort logoff.'^M^J);

@@ -1,3 +1,4 @@
+{ Network and offline mail settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - Offline Mail Support }
@@ -12,9 +13,10 @@ procedure poqwk;
 
 implementation
 
+{ Edit offline mail settings. }
 procedure poqwk;
 var c:char;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
     s:string[5];
     i:word;
 begin

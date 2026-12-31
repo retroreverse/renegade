@@ -1,3 +1,4 @@
+{ Access flag settings. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S+,V-}
 
 { System Configuration - System Flagged Functions }
@@ -12,6 +13,7 @@ procedure poflagfunc;
 
 implementation
 
+{ Determine the security level category. }
 function sltype(i:integer):string;
 begin
   case i of
@@ -21,11 +23,12 @@ begin
   end;
 end;
 
+{ Configure access flag functions. }
 procedure poflagfunc;
 var s:string[80];
-    c,cc:char;
+    c,cc:char;  { Command character }
     nuu,i:integer;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
     bbb:byte;
 begin
   done:=FALSE;

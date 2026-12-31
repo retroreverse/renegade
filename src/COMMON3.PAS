@@ -1,3 +1,4 @@
+{ Caller input and line editing. }
 {$A+,B-,D-,E-,F+,I-,L-,N-,O+,R-,S-,V-,X-}
 
 unit common3;
@@ -24,6 +25,7 @@ implementation
 uses
   common1, common2;
 
+{ Edit a field starting from its default value. }
 procedure inputdefault(var s:string; v:string; l:integer; flags:str8; lf:boolean);
 var c:char;
     i:byte;
@@ -60,11 +62,13 @@ begin
 end;
 
 
+{ Read input according to the field mask. }
 procedure inputformatted(var NewString:string; Format:string; abortable:boolean);
 var
-  i,farback:byte;
+  i,farback:byte;  { Cursor distance from end }
   c:char;
 
+  { Apply an edit to the field buffer. }
   procedure updatestring;
   begin
     while (not (Format[i] in ['#','@']) and (i <= length(Format))) do
@@ -113,6 +117,7 @@ begin
   nl;
 end;
 
+{ Read an integer and flag invalid input. }
 procedure inu(var i:integer);
 var s:string[5];
 begin
@@ -121,6 +126,7 @@ begin
   if (s='') then badini:=TRUE;
 end;
 
+{ Read a byte value and flag invalid input. }
 procedure ini(var i:byte);
 var s:string[3];
 begin
@@ -129,6 +135,7 @@ begin
   if s='' then badini:=TRUE;
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwn1(var v:string; l:integer; flags:str8; var changed:boolean);
 var s:string;
 begin
@@ -147,11 +154,13 @@ begin
   v := s;
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwn(var v:string; l:integer; var changed:boolean);
 begin
   inputwn1(v,l,'',changed);
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwnwc(var v:string; l:integer; var changed:boolean);
 begin
   inputwn1(v,l,'c',changed);
@@ -164,14 +173,16 @@ end;
           "P" - Capitalize characters
           "I" - Interactive editing
 *)        {"V" - Input NotVisible}
+{ Handle keystrokes and echo for a line of input. }
 procedure inputmain(var s:string; ml:integer; flags:str8);
-var os:string;
+var os:string;  { Original string }
     is:string[2];
     cp,cl:byte;
     c:word;
-    InsertMode,xxupperonly,xxcolor,xxnolf,xxredisp,xxcaps:boolean;
+    InsertMode,xxupperonly,xxcolor,xxnolf,xxredisp,xxcaps:boolean;  { Insert mode enabled, Convert input to uppercase, Allow color codes, Suppress trailing newline, Redisplay edited input, Capitalize input }
     i:byte;
 
+    { Write a prompt without advancing the line. }
     procedure prompt(s:string);
     begin
       SerialOut(s);
@@ -179,6 +190,7 @@ var os:string;
         write(s);
     end;
 
+    { Move the cursor one column left. }
     procedure cursor_left;
     begin
       if not okavatar then
@@ -189,12 +201,14 @@ var os:string;
         gotoxy(WhereX - 1, WhereY);
     end;
 
+    { Move the cursor one column right. }
     procedure cursor_right;
     begin
       outkey(s[cp]);
       inc(cp);
     end;
 
+    { Place the cursor in the input field. }
     procedure setcursor(InsertMode:boolean);assembler;
     asm
       cmp InsertMode, 0
@@ -327,15 +341,19 @@ begin
   setcursor(FALSE);
 end;
 
+{ Read a length-limited input field. }
 procedure inputwc(var s:string; ml:integer);
   begin inputmain(s,ml,'c'); end;
 
+{ Read a length-limited input field. }
 procedure input(var s:string; ml:integer);
   begin inputmain(s,ml,'u'); end;
 
+{ Read a length-limited input field. }
 procedure inputl(var s:string; ml:integer);
   begin inputmain(s,ml,''); end;
 
+{ Read a field with capitalization handling. }
 procedure inputcaps(var s:string; ml:integer);
   begin inputmain(s,ml,'p'); end;
 

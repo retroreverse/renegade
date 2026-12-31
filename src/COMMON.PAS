@@ -1,3 +1,4 @@
+{ Shared session state, access checks and terminal I/O. }
 
 {$A+,B-,D-,E-,F+,I-,L-,N-,O-,R-,S-,V-}
 unit common;
@@ -67,30 +68,30 @@ type
   StorageType = (Disk, CD, Copied);
 
   BatchDLQueueRecord = record
-    FileName:string[65];
-    Storage: StorageType;
+    FileName:string[65];  { File name }
+    Storage: StorageType;  { Storage location }
     Section,
-    Points:integer;
-    Uploader:word;
+    Points:integer;  { File credits }
+    Uploader:word;  { Upload credit recipient }
     Size,
     Time,
-    OwnerCRC:longint;
+    OwnerCRC:longint;  { Owner name checksum }
   end;
 
   BatchULQueueRecord = record
-    FileName:string[12];
-    Section:integer;
-    Description:string[55];
-    VPointer:byte;
+    FileName:string[12];  { File name }
+    Section:integer;  { File area number }
+    Description:string[55];  { Descriptive text }
+    VPointer:byte;  { Extended description offset }
   end;
 
   IEMSIRecord = record
     UserName,
-    Handle:string[36];
-    CityState:string[30];
-    ph:string[12];
-    pw:string[20];
-    bdate:string[8];
+    Handle:string[36];  { Caller alias }
+    CityState:string[30];  { City or locality }
+    ph:string[12];  { Contact phone number }
+    pw:string[20];  { Access password }
+    bdate:string[8];  { Date of birth }
   end;
 
   MenuCommandPointer = ^CommandArray;
@@ -211,21 +212,21 @@ const  { predefined variables }
 
 var
 	
-      DatFilePath:string[40];
-      GlobalMenuCommands:byte;
+      DatFilePath:string[40];  { Data file directory }
+      GlobalMenuCommands:byte;  { Global command count }
 	Interrupt14:pointer;					{ far ptr to interrupt 14 }
-	ticks: longint absolute $0040:$006C;
-	IEMSIRec:IEMSIRecord;
-	BatchDLQueue:array[1..maxbatchfiles] of ^BatchDLQueueRecord;
-	BatchULQueue:array[1..maxbatchfiles] of ^BatchULQueueRecord;
-	VotingFile:file of votingr;
+	ticks: longint absolute $0040:$006C;  { BIOS clock ticks }
+	IEMSIRec:IEMSIRecord;  { Automated logon information }
+	BatchDLQueue:array[1..maxbatchfiles] of ^BatchDLQueueRecord;  { Pending downloads }
+	BatchULQueue:array[1..maxbatchfiles] of ^BatchULQueueRecord;  { Pending uploads }
+	VotingFile:file of votingr;  { File of votingr records }
 	LPT:text; 										{ Printer 															}
-	FossilPort:word;
+	FossilPort:word;  { FOSSIL port number }
 	CallerIDNumber:string[40];		{ Caller ID string obtained from modem }
 	ActualSpeed:longint;					{ Actual connect rate }
 	Reliable:boolean; 						{ error correcting connection? }
 	Speed:longint;								{ com port rate }
-	regs:registers;
+	regs:registers;  { Interrupt register values }
 	uf:file of userrec; 					{ USER.LST															}
 	MBasesFile:file of boardrec;	{ MBASES.DAT														}
 	xf:file of protrec; 					{ PROTOCOL.DAT													}
@@ -244,9 +245,9 @@ var
 	nodef:file of noderec;				{ multi node file }
 	nodechatlastrec:longint;			{ last record in group chat file read }
 	newfilesf:text; 							{ for NEWFILES.DAT in the qwk system }
-	Scheme:SchemeRec;
-	noder:noderec;
-	liner:linerec;
+	Scheme:SchemeRec;  { Display color scheme }
+	noder:noderec;  { Node status }
+	liner:linerec;  { Record for liner }
 
 	Lasterror:integer;						{ Results from last ioresult, when needed }
 
@@ -258,14 +259,14 @@ var
 	general:generalrec; 					{ configuration information 						}
 	fstring:fstringrec; 					{ string configuration									}
 
-	HistoryYesterday,HistoryToday:historyrec;
+	HistoryYesterday,HistoryToday:historyrec;  { Daily totals }
 	thisuser:userrec; 						{ user's account records                }
 
 	{ BRD files }
   Msg_On:longint;               { current message being read            }
 
 	{ EVENTS }
-	events:array[0..maxevents] of ^eventrec;
+	events:array[0..maxevents] of ^eventrec;  { Scheduled event entries }
 	numevents:integer;						{ # of events 													}
 
 	{ PROTOCOLS }
@@ -292,12 +293,12 @@ var
 
   { only used in newcomptables and af/am/cf/cmbase fns }
 
-  ccboards:array[0..255] of set of 0..7;
- ccuboards:array[0..255] of set of 0..7;
+  ccboards:array[0..255] of set of 0..7;  { Available area numbers }
+ ccuboards:array[0..255] of set of 0..7;  { Available area numbers }
 
 	junkinfo,
 	dirinfo:searchrec;						{see if searchrec can be replaced elsewhere}
-	Found:boolean;
+	Found:boolean;  { Match located }
 
 	confsystem, 									{ is the conference system enabled? }
 	blankmenunow, 								{ is the wfcmenu blanked out? }
@@ -356,7 +357,7 @@ var
 		menur:menurec;								{ menu information											}
 		MenuCommand: MenuCommandPointer; { Command information }
 		noc:integer;									{ # of commands on menu 								}
-		rqarea,fqarea,mqarea,vqarea:boolean;
+		rqarea,fqarea,mqarea,vqarea:boolean;  { Area selection }
 																	{ read/file/message/vote quick area changes  }
 
 		newdate:string[8];						{ NewScan pointer date									}
@@ -369,8 +370,8 @@ var
 
 		rate:word;										{ cps for file transfers }
 
-		ubatchv:array[1..maxbatchfiles] of ^verbrec;
-		hiubatchv:integer;
+		ubatchv:array[1..maxbatchfiles] of ^verbrec;  { Extended upload descriptions }
+		hiubatchv:integer;  { Upper upload queue index }
 
 procedure DisplayBuffer(MCIFunction: MCIFunctionType; Data1, Data2:Pointer);
 function readbuffer(FileName:astr):boolean;
@@ -549,57 +550,86 @@ uses common1, common2, common3, multnode, spawno, vote, Event;
 Function UpdateCRC32(CRC:longInt; var buffer; Len:word):longint; external;
 {$L CRC32.OBJ }
 
+{ Check the supplied password. }
 function checkpw:boolean; begin checkpw:=common1.checkpw; end;
+{ Rebuild the accessible message and file area tables. }
 procedure newcomptables; begin common1.newcomptables; end;
+{ Show or erase the wait prompt. }
 procedure wait(b:boolean); begin common1.wait(b); end;
+{ Prepare the session capture file. }
 procedure inittrapfile; begin common1.inittrapfile; end;
+{ Initialize the communications port. }
 procedure initport; begin common2.initport; end;
 {procedure chatfile(b:boolean); begin syschat.chatfile(b); end;}
+{ Read a line from the local console. }
 procedure local_input1(var i:string; ml:integer; tf:boolean);
 					begin common1.local_input1(i,ml,tf); end;
+{ Read a line from the local console. }
 procedure local_input(var i:string; ml:integer);
 					begin common1.local_input(i,ml); end;
+{ Read a line from the local console. }
 procedure local_inputl(var i:string; ml:integer);
 					begin common1.local_inputl(i,ml); end;
+{ Read one of the permitted local keys. }
 procedure local_onek(var c:char; ch:string);
 					begin common1.local_onek(c,ch); end;
 {procedure chat; begin common1.chat; end;}
+{ Open a DOS shell for the sysop. }
 procedure sysopshell; begin common1.sysopshell;end;
+{ Repaint the console for ANSI mode. }
 procedure redrawforansi; begin common1.redrawforansi; end;
 
+{ Process local sysop hotkeys. }
 procedure skey1(var c:char); begin common2.skey1(c); end;
+{ Write general settings to disk. }
 procedure savegeneral(x:boolean); begin common2.savegeneral(x); end;
+{ Refresh the local console display. }
 procedure update_screen;
 	begin common2.refresh_screen; end;
+{ Show session information on the console. }
 procedure status_screen(WhichScreen:byte; Message:astr; OneKey:boolean; var Answer:astr);
 	begin common2.status_screen(WhichScreen,Message,OneKey,Answer); end;
+{ Check the remaining session time. }
 procedure tleft; begin common2.tleft; end;
 
+{ Read an integer and flag invalid input. }
 procedure inu(var i:integer); begin common3.inu(i); end;
+{ Read a byte value and flag invalid input. }
 procedure ini(var i:byte); begin common3.ini(i); end;
+{ Edit a field starting from its default value. }
 procedure inputdefault(var s:string; v:string; l:integer; flags:str8; lf:boolean);
 	begin common3.inputdefault(s,v,l,flags,lf); end;
+{ Read input according to the field mask. }
 procedure inputformatted(var s:string; v:string; Abortable:boolean); begin common3.inputformatted(s,v,Abortable); end;
+{ Edit a field and report whether it changed. }
 procedure inputwn1(var v:string; l:integer; flags:str8; var changed:boolean);
 	begin common3.inputwn1(v,l,flags,changed); end;
+{ Edit a field and report whether it changed. }
 procedure inputwn(var v:string; l:integer; var changed:boolean);
 	begin common3.inputwn(v,l,changed); end;
+{ Edit a field and report whether it changed. }
 procedure inputwnwc(var v:string; l:integer; var changed:boolean);
 	begin common3.inputwnwc(v,l,changed); end;
+{ Handle keystrokes and echo for a line of input. }
 procedure inputmain(var s:string; ml:integer; flags:str8);
 	begin common3.inputmain(s,ml,flags); end;
+{ Read a length-limited input field. }
 procedure inputwc(var s:string; ml:integer); begin common3.inputwc(s,ml); end;
+{ Read a length-limited input field. }
 procedure input(var s:string; ml:integer); begin common3.input(s,ml); end;
+{ Read a length-limited input field. }
 procedure inputl(var s:string; ml:integer); begin common3.inputl(s,ml); end;
+{ Read a field with capitalization handling. }
 procedure inputcaps(var s:string; ml:integer);
 	begin common3.inputcaps(s,ml); end;
 
 (*****************************************************************************)
 
+{ Read a block into the buffer. }
 function readbuffer(FileName:astr):boolean;
 var
-  MCIBuffer: MCIBufferPtr;
-  f:file;
+  MCIBuffer: MCIBufferPtr;  { Buffer to initialize }
+  f:file;  { Stream for FileName }
   i,r:integer;
 begin
   if (MCIBuffer = NIL) then
@@ -646,12 +676,13 @@ begin
   ReadBuffer := TRUE;
 end;
 
+{ Render buffered text. }
 procedure DisplayBuffer(MCIFunction: MCIFunctionType; Data1, Data2:Pointer);
 var
-  MCIBuffer: MCIBufferPtr;
+  MCIBuffer: MCIBufferPtr;  { Argument to MCIFunction }
   i,x2:integer;
   s:string;
-  cs:astr;
+  cs:astr;  { Result of MCIFunction }
   Justify:byte;  {0=Right, 1=Left, 2=Center}
 begin
   i := 1;
@@ -726,6 +757,7 @@ begin
     end;
 end;
 
+{ Poll for a pending input character. }
 function chinkey:char;
 var c:char;
 begin
@@ -759,6 +791,7 @@ begin
     end;
 end;
 
+{ Format a numeric value for display. }
 function FormatNumber(x:longint):string;
 var
   s:string;
@@ -781,9 +814,10 @@ begin
   FormatNumber := s;
 end;
 
+{ Write to the waiting-for-call display. }
 procedure WriteWFC(c:char);
 var
-	LastAttr:byte;
+	LastAttr:byte;  { Saved video attribute }
 begin
   if (blankmenunow) then exit;
 	window(23, 11, 78, 15);
@@ -797,11 +831,13 @@ begin
 	window(1, 1, MaxDisplayCols, MaxDisplayRows);
 end;
 
+{ Return the caller's available credit. }
 function AccountBalance:longint;
 begin
 	AccountBalance := Thisuser.Credit - Thisuser.Debit;
 end;
 
+{ Apply a credit adjustment. }
 procedure AdjustBalance(Adjustment:integer);
 begin
 	if (Adjustment > 0) then
@@ -810,20 +846,23 @@ begin
 		dec(Thisuser.Credit, Adjustment);  { Add to credits }
 end;
 
+{ Update the running CRC-32 checksum. }
 function CRC32(s:astr):longint;
 begin
 	CRC32 := not(UpdateCRC32($FFFFFFFF, s[1], length(s)));
 end;
 
+{ Remove the specified file. }
 Procedure Kill(const fn:astr);
 var
-  f:file;
+  f:file;  { Working binary file }
 begin
   assign(f,fn);
   erase(f);
   Lasterror := ioresult;
 end;
 
+{ Erase the preceding character. }
 procedure backspace;
 begin
 	if outcom then
@@ -832,10 +871,11 @@ begin
 		write(^H' '^H);
 end;
 
+{ Replace a matching substring. }
 function substitute(src:string; const old,new:string):string;
 var
 	p:integer;
-	diff:integer;
+	diff:integer;  { Difference between counts }
 begin
 	if (old <> new) then
 		begin
@@ -856,6 +896,7 @@ begin
 	substitute:=src;
 end;
 
+{ Check DOS ANSI support. }
 procedure dosansi(const c:char);
 Var
 	i:word;
@@ -1115,10 +1156,11 @@ Command:
 	end {Case NextState} ;
 end {AnsiWrite} ;
 
+{ Run a command through the DOS shell. }
 procedure shelldos(MakeBatch:boolean; const Command:astr; var ResultCode:byte);
 var
-	t:text;
-	fname:astr;
+	t:text;  { Stream for fname }
+	fname:astr;  { File name }
 	i:byte;
 begin
 	if (MakeBatch) then
@@ -1173,6 +1215,7 @@ begin
 	LastKeyHit := timer;
 end;
 
+{ Apply the selected validation settings to the account. }
 procedure autovalidate(var u:userrec; var un:integer; level:char);
 begin
 	if not (level in ['A'..'Z']) then
@@ -1217,9 +1260,10 @@ begin
 	saveurec(u, un);
 end;
 
+{ Measure visible text without formatting codes. }
 function lennmci(const s:string):integer;
 var
-	i,len:byte;
+	i,len:byte;  { Data length }
   junk:string;
 begin
 	len:=length(s);
@@ -1254,6 +1298,7 @@ begin
 	lennmci:=len;
 end;
 
+{ Load the selected file area's settings. }
 procedure loadfileboard(i:integer);
 var
 	fo:boolean;
@@ -1295,6 +1340,7 @@ begin
 		end;
 end;
 
+{ Load the selected message area's settings. }
 procedure loadboard(i:integer);
 var
 	fo:boolean;
@@ -1343,6 +1389,7 @@ begin
 end;
 
 {$V-}
+{ Format command choices for display. }
 procedure lcmds3(len,c:byte; c1,c2,c3:astr);
 var s:astr;
 begin
@@ -1355,6 +1402,7 @@ begin
   printacr(s);
 end;
 
+{ Format command choices for display. }
 procedure lcmds(len,c:byte; c1,c2:astr);
 var
 	s:astr;
@@ -1368,31 +1416,37 @@ begin
 	nl;
 end;
 
+{ Check message sysop privileges. }
 function MsgSysOp:boolean;
 begin
 	MsgSysOp := (CoSysOp) or (aacs(general.msop)) or (aacs(memboard.sysopacs));
 end;
 
+{ Check file sysop privileges. }
 function FileSysOp:boolean;
 begin
 	FileSysOp := ((CoSysOp) or (aacs(general.fsop)));
 end;
 
+{ Check co-sysop privileges. }
 function CoSysOp:boolean;
 begin
 	CoSysOp := ((so) or (aacs(general.csop)));
 end;
 
+{ Check the caller's sysop access. }
 function so:boolean;
 begin
 	so := (aacs(general.sop));
 end;
 
+{ Read the session timer. }
 function timer:longint;
 begin
 	timer := ticks * 5 div 91;		 { 2.5 times faster than ticks div 18.2 }
 end;
 
+{ Test access to the requested file area. }
 function fbaseac(Base:integer):boolean;
 begin
 	fbaseac := FALSE;
@@ -1402,6 +1456,7 @@ begin
 	fbaseac := aacs(memuboard.acs);
 end;
 
+{ Test access to the requested message area. }
 function mbaseac(Base:integer):boolean;
 begin
 	mbaseac := FALSE;
@@ -1411,6 +1466,7 @@ begin
 	mbaseac := aacs(memboard.acs);
 end;
 
+{ Switch the active file area. }
 procedure changefileboard(Base:integer);
 var
 	s:string[20];
@@ -1434,6 +1490,7 @@ begin
 	thisuser.lastfbase := fileboard;
 end;
 
+{ Switch the active message area. }
 procedure changeboard(Base:integer);
 var
 	s:string[20];
@@ -1459,29 +1516,34 @@ begin
 	thisuser.lastmbase := board;
 end;
 
+{ Check the caller's terminal capabilities. }
 function okvt100:boolean;
 begin
 	okvt100 := (vt100 in thisuser.flags);
 end;
 
+{ Check the caller's terminal capabilities. }
 function okansi:boolean;
 begin
 	okansi := (ansi in thisuser.flags);
 end;
 
+{ Check the caller's terminal capabilities. }
 function okrip:boolean;
 begin
 	okrip := (rip in thisuser.sflags);
 end;
 
+{ Check the caller's terminal capabilities. }
 function okavatar:boolean;
 begin
 	okavatar := (avatar in thisuser.flags);
 end;
 
+{ Compute seconds left after session usage and time adjustments. }
 function nsl:longint;
 var
-	beenon:longint;
+	beenon:longint;  { Result of getpackdatetime }
 begin
 	if ((useron) or (not inwfcmenu)) then
 		begin
@@ -1492,6 +1554,7 @@ begin
 		nsl := 3600;
 end;
 
+{ Check for a disconnected caller. }
 procedure CheckHangup; assembler;
 asm
 	cmp localioonly, 1
@@ -1509,6 +1572,7 @@ asm
 	@getout:
 end;
 
+{ Test whether a time falls within an interval. }
 function intime(tim,tim1,tim2:longint):boolean;
 begin
 	intime := TRUE;
@@ -1524,6 +1588,7 @@ begin
 				intime := FALSE;
 end;
 
+{ Strip terminal formatting from the text. }
 function stripcolor(const o:string):string;
 var
 	i,j:byte;
@@ -1554,6 +1619,7 @@ begin
 	stripcolor:=s;
 end;
 
+{ Write an entry to the sysop log. }
 procedure sl1(s:astr);
 begin
 	if (slogging) then
@@ -1597,11 +1663,13 @@ begin
 	end;
 end;
 
+{ Write an entry to the sysop log. }
 procedure sysoplog(s:astr);
 begin
 	sl1('   '+s);
 end;
 
+{ Pad the number with leading zeroes. }
 function Zeropad(s:str8):string;
 begin
 	if (length(s)>2) then s:=copy(s,length(s)-1,2) else
@@ -1609,9 +1677,10 @@ begin
 	Zeropad:=s;
 end;
 
+{ Format the current date or time for display. }
 function time:string;
-var h,m,ampm:string[3];
-		hh,mm,ss,ss100:word;
+var h,m,ampm:string[3];  { Clock suffix }
+		hh,mm,ss,ss100:word;  { Clock fields }
 begin
 	gettime(hh,mm,ss,ss100);
 	if (hh > 11) then
@@ -1626,9 +1695,10 @@ begin
 	time:=h+':'+Zeropad(m)+ampm;
 end;
 
+{ Format the current date or time for display. }
 function date:string;
 var y,m,d:string[3];
-    yy,mm,dd,dow:word;
+    yy,mm,dd,dow:word;  { Calendar fields }
 
 begin
 	getdate(yy,mm,dd,dow);
@@ -1637,6 +1707,7 @@ begin
 end;
 
 
+{ Parse a numeric string. }
 function value(s:astr):longint;
 var i:longint;
 		j:integer;
@@ -1652,10 +1723,11 @@ begin
 		value := 0;
 end;
 
+{ Calculate the caller's age from the birth date. }
 function ageuser(var birthdate:longint):integer;
 var
-  dt1:datetime;
-  dt2:datetime;
+  dt1:datetime;  { Argument to PackToDate }
+  dt2:datetime;  { Argument to GetDateTime }
   i:integer;
 begin
   PackToDate(dt1, birthdate);
@@ -1668,6 +1740,7 @@ begin
   Ageuser := i;
 end;
 
+{ Convert text to uppercase. }
 function allcaps(s:string):string;
 var
 	i:integer;
@@ -1678,6 +1751,7 @@ begin
 	allcaps:=s;
 end;
 
+{ Capitalize the words in a string. }
 function caps(s:string):string;
 var i:integer;		{ must be integer, otherwise 0 length arg fucks up }
 begin
@@ -1696,6 +1770,7 @@ begin
 	caps := s;
 end;
 
+{ Return the number of days in the requested month. }
 function days(var mo,yr:integer):integer;
 var d:integer;
 begin
@@ -1704,6 +1779,7 @@ begin
 	days:=d;
 end;
 
+{ Convert calendar information to a day count. }
 function daycount(var mo,yr:integer):integer;
 var
 	m,t:integer;
@@ -1714,6 +1790,7 @@ begin
 	daycount:=t;
 end;
 
+{ Convert calendar information to a day count. }
 function daynum(dt:str8):integer;
 var
 	d,m,y,c,t:integer;
@@ -1729,9 +1806,10 @@ begin
 	if y<1985 then daynum:=0;
 end;
 
+{ Format the current date or time for display. }
 function dat:string;
-var year,month,day,dayofweek,hour,minute,second,sec100:word;
-		ap:string[2];
+var year,month,day,dayofweek,hour,minute,second,sec100:word;  { Calendar fields, Clock fields }
+		ap:string[2];  { AM or PM suffix }
 begin
 	getdate(year,month,day,dayofweek);
 	gettime(hour,minute,second,sec100);
@@ -1749,6 +1827,7 @@ begin
 		{5:43 pm	Fri Feb 18, 2000}
 end;
 
+{ Transmit text over the serial port. }
 procedure SerialOut(s:string);
 begin
 	if outcom then
@@ -1773,11 +1852,13 @@ begin
 			until (s='');
 end;
 
+{ Build the terminal color sequence. }
 function getc(c:byte):string;
 var s:string[10];
 		b:boolean;
 
 
+	{ Update the output position. }
 	procedure adto(ss:str8);
 	begin
 		if (s[length(s)]<>';') and (s[length(s)]<>'[') then s:=s+';';
@@ -1800,6 +1881,7 @@ begin
 	getc:=s;
 end;
 
+{ Select the terminal color for output. }
 procedure setc(c:byte);
 begin
 	if not (okansi or okavatar) then
@@ -1824,6 +1906,7 @@ begin
 	end;
 end;
 
+{ Select the terminal color for output. }
 procedure UserColor(c:integer);
 begin
 	if (c in [0..9]) then
@@ -1831,18 +1914,21 @@ begin
 			setc(Scheme.Color[c + 1]);
 end;
 
+{ Remove excess spaces from the text. }
 function sqoutsp(s:string):string;
 begin
 	while (pos(' ',s)>0) do delete(s,pos(' ',s),1);
 	sqoutsp:=s;
 end;
 
+{ Extract the drive number from a path. }
 function ExtractDriveNumber(s:astr):byte;
 begin
 	s:=fexpand(s);
 	ExtractDriveNumber:=ord(s[1])-64;
 end;
 
+{ Format a left-aligned text field. }
 function mln(s:string; l:byte):string;
 var
 	x,j:byte;
@@ -1860,6 +1946,7 @@ begin
 	mln:=s;
 end;
 
+{ Format a right-aligned text field. }
 function mrn(s:string; l:byte):string;
 var
 	x,b:byte;
@@ -1872,14 +1959,16 @@ begin
 	mrn:=s;
 end;
 
+{ Format a number to the requested width. }
 function mn(i:longint; l:byte):string;
 begin
 	mn:=mln(cstr(i),l);
 end;
 
+{ Write a prompt without advancing the line. }
 procedure prompt(const s:string);
 var
-	old:boolean;
+	old:boolean;  { Saved allowAbort }
 begin
 	old:=allowAbort;
 	allowAbort:=FALSE;
@@ -1887,21 +1976,25 @@ begin
 	allowAbort:=old;
 end;
 
+{ Output a line of text. }
 procedure print(const s:string);
 begin
 	prompt(s+^M^J);
 end;
 
+{ Advance to the next line. }
 procedure nl;
 begin
 	prompt(^M^J);
 end;
 
+{ Write a prompt without advancing the line. }
 procedure prt(const s:string);
 begin
 	UserColor(4); prompt(s); UserColor(3);
 end;
 
+{ Mark the available input width. }
 procedure mpl(c:integer);
 var i:integer;
 		x:byte;
@@ -1925,6 +2018,7 @@ begin
 		end;
 end;
 
+{ Test for empty input. }
 function empty:boolean;
 begin
 	Empty := not Keypressed;
@@ -1937,6 +2031,7 @@ begin
 		end;
 end;
 
+{ Poll for a pending input character. }
 function inkey:word;
 var
   c:char;
@@ -2008,6 +2103,7 @@ begin
       end;
 end;
 
+{ Capture terminal output in the trap file. }
 procedure outtrap(c:char);
 begin
 	if (c<>^G) then
@@ -2019,6 +2115,7 @@ begin
     end;
 end;
 
+{ Emit one character. }
 procedure outkey(c:char);
 var bb:byte;
 begin
@@ -2089,6 +2186,7 @@ begin
 end;
 
 
+{ Determine the page length. }
 function pagelength:word;
 begin
 	if incom then
@@ -2100,12 +2198,13 @@ begin
 			pagelength := MaxDisplayRows;
 end;
 
+{ Check for teleconference activity. }
 procedure TeleConfCheck;
 var
 	i:byte;
-	f:file;
+	f:file;  { Stream for general.multpath }
 	s:string;
-	oldmciallowed:boolean;
+	oldmciallowed:boolean;  { Saved mciallowed }
 { Only check if we're bored and not slicing }
 begin
 	if (maxchatrec > nodechatlastrec) then
@@ -2133,13 +2232,14 @@ begin
 		end;
 end;
 
+{ Wait for a keypress. }
 function getkey:word;
 var
-	TempTimer:longint;
+	TempTimer:longint;  { Saved timer }
 	tf:boolean;
 	i:integer;
   c:word;
-  killme: pointer absolute $0040:$f000;
+  killme: pointer absolute $0040:$f000;  { Pointer mapped into BIOS memory }
 
 begin
   if (DIELATER) then
@@ -2271,6 +2371,7 @@ begin
   getkey := c;
 end;
 
+{ Clear the display. }
 procedure cls;
 begin
 	if (okansi or okvt100) then
@@ -2283,6 +2384,7 @@ begin
 	lil := 1;
 end;
 
+{ Toggle a user access flag. }
 procedure swac(var u:userrec; r:uflags);
 begin
 	with u do
@@ -2292,6 +2394,7 @@ begin
 			flags:=flags+[r];
 end;
 
+{ Translate an access letter into a flag. }
 function tacch(c:char):uflags;
 begin
 	case c of
@@ -2312,11 +2415,13 @@ begin
 	end;
 end;
 
+{ Apply the access flag identified by a letter. }
 procedure acch(c:char; var u:userrec);
 begin
 	swac(u,tacch(c));
 end;
 
+{ Choose between two labels using a Boolean value. }
 function aonoff(b:boolean; const s1, s2:astr):string; assembler;
 ASM
        PUSH DS
@@ -2336,16 +2441,19 @@ ASM
        POP  DS
 END;
 
+{ Format a switch as on or off. }
 function onoff(b:boolean):string;
 begin
 	if (b) then onoff:='On ' else onoff:='Off';
 end;
 
+{ Format a Boolean as yes or no. }
 function syn(b:boolean):string;
 begin
 	if (b) then syn:='Yes' else syn:='No ';
 end;
 
+{ Ask for confirmation. }
 function yn:boolean;
 var c:char;
 begin
@@ -2368,12 +2476,14 @@ begin
 	dyny:=FALSE;
 end;
 
+{ Ask for confirmation. }
 function pynq(const s:astr):boolean;
 begin
 	UserColor(7); prompt(s);
 	pynq:=yn;
 end;
 
+{ Read a key from the permitted set. }
 procedure onek(var c:char; ch:astr);
 var
 	s:string[3];
@@ -2390,6 +2500,7 @@ begin
 	onekda:=TRUE;
 end;
 
+{ Center text in the available width. }
 function centre(s:astr):string;
 var i,j:integer;
 begin
@@ -2404,6 +2515,7 @@ begin
 	centre:=s;
 end;
 
+{ Wait for a keypress. }
 procedure wkey;
 var c:char;
 begin
@@ -2436,6 +2548,7 @@ begin
 		end;
 end;
 
+{ Format a time interval. }
 function ctim(rl:longint):string;
 var h,m,s:string[2];
 begin
@@ -2445,14 +2558,16 @@ begin
 	ctim:=h+':'+m+':'+s;
 end;
 
+{ Convert a number to text. }
 function cstr(l:longint):string;
 var
-	Result: ^string;
+	Result: ^string;  { Operation result }
 begin
 	Inline($89/$EC/$16/$FF/$76/$0A); {set pointer to function}
 	str(l,Result^);
 end;
 
+{ Process display codes while writing text. }
 procedure printmain(const ss:string);
 var i,x:word;
 		x2:byte;
@@ -2616,9 +2731,10 @@ begin
 	wkey;
 end;
 
+{ Process display codes while writing text. }
 procedure printacr(s:string);
 var
-	okdoit,turnoff:boolean;
+	okdoit,turnoff:boolean;  { Action permitted, Disable after processing }
 begin
 	if ((allowAbort) and (Abort)) then exit;
 
@@ -2646,12 +2762,13 @@ begin
 	croff:=FALSE;
 end;
 
+{ Display a text file to the caller. }
 procedure pfl(fn:astr);
-var fil:text;
+var fil:text;  { Stream for sqoutsp }
 		ls:string[255];
 		ps:byte;
 		c:char;
-		OldPause,ToggleBack,oaa:boolean;
+		OldPause,ToggleBack,oaa:boolean;  { Saved TempPause, Toggle back flag, Result of allowAbort }
 begin
 	printingfile:=TRUE;
 	oaa:=allowAbort;
@@ -2709,16 +2826,18 @@ begin
 	TempPause := OldPause;
 end;
 
+{ Check whether the file exists. }
 function exist(fn:astr):boolean;
-var srec:searchrec;
+var srec:searchrec;  { DOS directory search result }
 begin
 	findfirst(sqoutsp(fn),anyfile,srec);
 	exist:=(doserror=0);
 end;
 
+{ Display a text file to the caller. }
 procedure printfile(fn:astr);
 var s:astr;
-		year,month,day,dayofweek:word;
+		year,month,day,dayofweek:word;  { Calendar fields }
 		i,j:integer;
 begin
 	fn:=allcaps(fn); s:=fn;
@@ -2766,6 +2885,7 @@ begin
 	pfl(fn);
 end;
 
+{ Display a text file to the caller. }
 procedure printf(fn:astr);							{ see if an *.ANS file is available }
 var ffn,ps,ns,es:astr;									{ if you have ansi graphics invoked }
 		i,j:integer;
@@ -2794,6 +2914,7 @@ begin
 	end;
 end;
 
+{ Decode the supplied text. }
 function decode(const x:astr; check:byte):string;
 var b:byte;
     s:astr;
@@ -2811,6 +2932,7 @@ begin
   decode:=s;
 end;
 
+{ Format the version line. }
 function verline(i:integer):string;
 begin
 	if (i = 1) then
@@ -2826,12 +2948,14 @@ begin
 }
 end;
 
+{ Evaluate the access condition for this caller. }
 function aacs1(u:userrec; un:integer; s:acstring):boolean;
 var s1,s2:astr;
 		i,p1,p2,j:integer;
     c,c1,c2:char;
 		b:boolean;
 
+	{ Read the remainder of the expression. }
 	procedure getrest;
 	begin
     s1 := c;
@@ -2859,11 +2983,12 @@ var s1,s2:astr;
     p2 := i;
 	end;
 
+	{ Test an access argument. }
 	function argstat(s:astr):boolean;
-	var vs:astr;
-			year,month,day,dayofweek,hour,minute,second,sec100:word;
+	var vs:astr;  { Numeric input }
+			year,month,day,dayofweek,hour,minute,second,sec100:word;  { Calendar fields, Clock fields }
 			vsi:integer;
-			boolstate,res:boolean;
+			boolstate,res:boolean;  { Boolstate flag, Reserved space }
 			c:char;
 	begin
 		boolstate:=(s[1]<>'!');
@@ -2986,11 +3111,13 @@ begin
 	aacs1:=(pos('%',s) = 0);
 end;
 
+{ Evaluate the access condition for this caller. }
 function aacs(s:acstring):boolean;
 begin
 	aacs:=aacs1(thisuser,usernum,s);
 end;
 
+{ Read status for one node. }
 procedure loadnode(i:integer);
 begin
 	if not general.multinode then exit;
@@ -3004,6 +3131,7 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Refresh the node record. }
 function update_node(x:byte):byte;
 begin
 	if general.multinode then
@@ -3030,6 +3158,7 @@ begin
 		end;
 end;
 
+{ Return the chat record limit. }
 function maxchatrec:longint;
 begin
 	findfirst(general.multpath + 'message.'+cstr(node),0,junkinfo);
@@ -3039,6 +3168,7 @@ begin
 		maxchatrec := 0;
 end;
 
+{ Determine the number of nodes. }
 function maxnodes:integer;
 begin
 	findfirst(general.multpath+'multnode.dat',0,junkinfo);
@@ -3048,6 +3178,7 @@ begin
 		maxnodes:=0;
 end;
 
+{ Store the node status. }
 procedure savenode(i:integer);
 begin
 	if not general.multinode then exit;
@@ -3061,9 +3192,10 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Read a user record by number. }
 procedure loadurec(var u:userrec; i:integer);
 var
-	fo:boolean;
+	fo:boolean;  { Result of filerec }
 begin
 	fo := filerec(uf).mode<>fmclosed;
 	if not fo then
@@ -3088,9 +3220,10 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Write the user record back to disk. }
 procedure saveurec(u:userrec; i:integer);
 var
-	fo:boolean;
+	fo:boolean;  { Result of filerec }
 begin
 	fo := filerec(uf).mode<>fmclosed;
 	if not fo then
@@ -3126,6 +3259,7 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Return the size of the user file in records. }
 function maxusers:integer;
 begin
 	findfirst(general.datapath+'users.dat',0,junkinfo);
@@ -3135,9 +3269,10 @@ begin
 		maxusers := 0;
 end;
 
+{ Access a short user record. }
 procedure loadsfrec(i:integer; var sr:useridxrec);
 var
-	fo:boolean;
+	fo:boolean;  { Result of filerec }
 begin
 	fo := filerec(sf).mode<>fmclosed;
 	if not fo then
@@ -3149,9 +3284,10 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Access a short user record. }
 procedure savesfrec(i:integer; sr:useridxrec);
 var
-	fo:boolean;
+	fo:boolean;  { Result of filerec }
 begin
 	fo := filerec(sf).mode<>fmclosed;
 	if not fo then
@@ -3163,6 +3299,7 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Return the short file record count. }
 function maxsf:integer;
 begin
 	findfirst(general.datapath+'users.idx',0,junkinfo);
@@ -3174,6 +3311,7 @@ begin
 		maxsf := -1;		{ useron is so it'll only slow during boot up }
 end;
 
+{ Find the highest message number. }
 function himsg:integer;
 begin
 	findfirst(general.msgpath+memboard.filename+'.HDR',0,junkinfo);
@@ -3183,6 +3321,7 @@ begin
 		himsg := 0;
 end;
 
+{ Select the caller name for display. }
 function Usename(b:byte; s:string):string;
 begin
 	case b of
@@ -3196,6 +3335,7 @@ begin
 	Usename:=s;
 end;
 
+{ Discard queued serial input. }
 procedure com_flush_rx;
 begin
 	if not LocalIOOnly then
@@ -3215,6 +3355,7 @@ begin
 			end;
 end;
 
+{ Test whether the transmit queue is empty. }
 function com_tx_empty:boolean;
 begin
 	Com_TX_Empty := TRUE;
@@ -3227,6 +3368,7 @@ begin
 		end;
 end;
 
+{ Flush the serial transmit queue. }
 procedure com_flush_tx;
 var
 	r:longint;
@@ -3235,6 +3377,7 @@ begin
 	while (r > timer) and (outcom and com_carrier) and (not com_tx_empty) do;
 end;
 
+{ Discard pending serial output. }
 procedure com_purge_tx;
 begin
 	if not LocalIOOnly then
@@ -3245,6 +3388,7 @@ begin
 		end;
 end;
 
+{ Test the modem carrier signal. }
 function com_carrier:boolean; assembler;
 asm
 	mov al, 1
@@ -3260,6 +3404,7 @@ asm
 	@getout:
 end;
 
+{ Read a character from the receive queue. }
 function com_rx:char;
 begin
 	Com_RX := #0;
@@ -3280,6 +3425,7 @@ begin
 		end;
 end;
 
+{ Test whether the receive queue is empty. }
 function com_rx_empty:boolean;
 begin
 	Com_RX_Empty := TRUE;
@@ -3293,6 +3439,7 @@ begin
 		end;
 end;
 
+{ Send a character to the serial port. }
 procedure com_tx(c:char);
 begin
 	if not LocalIOOnly then
@@ -3315,6 +3462,7 @@ begin
 				end;
 end;
 
+{ Set the serial line speed. }
 procedure com_set_speed(speed:longint);
 begin
 	if not LocalIOOnly then
@@ -3358,6 +3506,7 @@ begin
 		end;
 end;
 
+{ Shut down the serial port handler. }
 procedure com_deinstall;
 begin
 	if not LocalIOOnly and not (DigiBoard in liner.mflags) then
@@ -3368,6 +3517,7 @@ begin
 		end;
 end;
 
+{ Control the modem's data terminal ready signal. }
 procedure dtr(status:boolean);
 begin
 	if not LocalIOOnly then
@@ -3385,11 +3535,12 @@ begin
 		end;
 end;
 
+{ Read a scan command from the allowed choices. }
 procedure scaninput(var s:astr; const allowed:astr);
-var os:astr;
+var os:astr;  { Original string }
 		i:integer;
 		c:char;
-		gotcmd:boolean;
+		gotcmd:boolean;  { Command selected }
 begin
 	gotcmd:=FALSE;
 	s:='';
@@ -3424,10 +3575,11 @@ begin
 	nl;
 end;
 
+{ Capture the local display. }
 procedure screendump(const f:astr);
-var t:text;
+var t:text;  { Output text stream }
 		x,y:byte;
-		vidseg:word;
+		vidseg:word;  { Text video segment }
 		s:astr;
 		c:char;
 begin
@@ -3455,9 +3607,10 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Read a directory path. }
 procedure inputpath(const s:astr; var v:astr);
 var
-	changed:boolean;
+	changed:boolean;  { Unsaved edits }
 begin
 	print('^1'+s);
   prt(':'); mpl(39);
@@ -3466,6 +3619,7 @@ begin
 		v := v + '\';
 end;
 
+{ Check which node the caller occupies. }
 function onnode(x:word) : byte;
 var i:byte;
 begin
@@ -3482,6 +3636,7 @@ begin
 			end;
 end;
 
+{ Remove files from the working directory. }
 procedure purgedir(s:astr; SubDirs:boolean);
 {
  Deletes everything in given directory, including recursive
@@ -3489,9 +3644,9 @@ procedure purgedir(s:astr; SubDirs:boolean);
  any directories under s, no matter what.
 }
 var
-	odir:string[80];
-	dirinfo:searchrec;
-	f:file;
+	odir:string[80];  { Original working directory }
+	dirinfo:searchrec;  { DOS directory search result }
+	f:file;  { Stream for fexpand }
 begin
 	s:=fexpand(s);
 	while s[length(s)] = '\' do
@@ -3526,6 +3681,7 @@ begin
 	chdir(start_dir);
 end;
 
+{ Strip the directory from a path. }
 function stripname(s:astr):string;
 var
 	n:integer;
@@ -3537,6 +3693,7 @@ begin
 	stripname := s;
 end;
 
+{ Print a highlighted notice. }
 procedure star(s:astr);
 begin
 	if (okansi or okavatar) then prompt('^4þ ') else prompt('* ');
@@ -3549,6 +3706,7 @@ begin
     print('^3'+s);
 end;
 
+{ Format a ratio as a percentage. }
 function ctp(t,b:longint):string;
 var s,s1:astr;
 		n:longint;
@@ -3561,6 +3719,7 @@ begin
 	ctp:=s;
 end;
 
+{ Poll for a pending input character. }
 function cinkey:char;
 begin
 	if not (localioonly) and (not com_rx_empty) then
@@ -3569,6 +3728,7 @@ begin
     cinkey := #0;
 end;
 
+{ Calculate a 16-bit checksum. }
 function CRC16(const s:astr):word;
 var
 	crc:word;
@@ -3587,6 +3747,7 @@ begin
 	CRC16 := (crc and $FFFF);
 end;
 
+{ Send a command string to the modem. }
 procedure outmodemstring(const s:astr);
 var i:integer;
 begin
@@ -3613,9 +3774,10 @@ begin
 		end;
 end;
 
+{ Disconnect the modem. }
 procedure dophoneHangup(showit:boolean);
-var rl:longint;
-		try:integer;
+var rl:longint;  { Timer sample }
+		try:integer;  { Attempt counter }
 		c:char;
 begin
 	if (not localioonly) then
@@ -3650,11 +3812,12 @@ begin
 		end;
 end;
 
+{ Take the modem off hook. }
 procedure dophoneoffhook(showit:boolean);
-var rl1:longint;
+var rl1:longint;  { Timer sample }
 		c:char;
 		s:astr;
-		Done:boolean;
+		Done:boolean;  { Loop exit flag }
 begin
 	if showit and not blankmenunow and sysopon then
 		begin
@@ -3682,6 +3845,7 @@ begin
 	com_flush_rx;
 end;
 
+{ Pause output until the caller responds. }
 procedure pausescr(IsCont:boolean);
 var
 	i:integer;
@@ -3729,6 +3893,7 @@ begin
 	mciallowed:=b;
 end;
 
+{ Translate between message area numbering schemes. }
 function ambase(x:integer):integer;
 var
 	y,z:integer;
@@ -3749,6 +3914,7 @@ begin
     end;
 end;
 
+{ Translate between message area numbering schemes. }
 function cmbase(x:integer):integer;
 var
 	z,y:integer;
@@ -3770,6 +3936,7 @@ begin
     end;
 end;
 
+{ Translate between file area numbering schemes. }
 function afbase(x:integer):integer;
 var
 	y,z:integer;
@@ -3790,6 +3957,7 @@ begin
     end;
 end;
 
+{ Translate between file area numbering schemes. }
 function cfbase(x:integer):integer;
 var
 	z,y:integer;
@@ -3811,11 +3979,12 @@ begin
     end;
 end;
 
+{ Look up a caller in the user file. }
 function searchuser(Uname:astr; RealNameOK:boolean): word;
 var
-	Current:integer;
-	Done:boolean;
-	IndexR:useridxrec;
+	Current:integer;  { Current selection }
+	Done:boolean;  { Loop exit flag }
+	IndexR:useridxrec;  { User lookup entry }
 begin
 
 	SearchUser := 0;
@@ -3855,6 +4024,7 @@ begin
 	Lasterror := IOResult;
 end;
 
+{ Select the plural suffix for a count. }
 function Plural(Number:longint): string;
 begin
 	if (Number <> 1) then
@@ -3863,6 +4033,7 @@ begin
 		 Plural := '';
 end;
 
+{ Format a time interval. }
 function FormattedTime(TimeUsed:longint) : string;
 var
 	s:astr;
@@ -3888,9 +4059,10 @@ begin
 	FormattedTime := s + '.';
 end;
 
+{ Expand filename substitutions in a command template. }
 function FunctionalMCI(const s:astr; FileName, InternalFileName:astr): string;
 var
-	Index:byte;
+	Index:byte;  { Current entry number }
 	Temp:String;
 	Add:astr;
 begin
@@ -3945,9 +4117,10 @@ begin
 	FunctionalMCI := Temp;
 end;
 
+{ Expand embedded display codes. }
 function MCI(const s:string): string;
 var
-	Index,I:integer;
+	Index,I:integer;  { Current entry number }
 	Temp:String;
 	Add:astr;
 begin
@@ -4165,6 +4338,7 @@ begin
 	ExpandingMCI := FALSE;
 end;
 
+{ Erase characters to the left of the cursor. }
 procedure BackErase(Len:byte);
 var
 	b:byte;
