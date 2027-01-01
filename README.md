@@ -41,6 +41,12 @@ Both rebuilt binaries are 100% SHA-256 bit-identical to the original 1996-05-11 
 
 The original DOS distribution archive (`rg0511f.zip` (351,249 B, full installer) and `rgd05-11.zip` (151,111 B, docs & BNU FOSSIL)) is attached to this repository's **GitHub Releases** so you have all default menus, data files, ANSI screens, and documentation needed to run the BBS. Extract the original archive into a DOS / DOSBox directory and replace the `.EXE` / `.OVR` files with the freshly compiled binaries from `BUILD\`.
 
+## Lineage & Source Provenance
+
+- **BBS Lineage:** WWIV / Telegard lineage (`WWIV -> Telegard 2.5 -> Renegade BBS`)
+- **Surviving Original / Donor Source:** Later released Renegade source (`Renegade Y2K` / `v1.19`) plus ancestor/sibling source (`Telegard 2.5`, `Iniquity 2.6`, `Impulse 7.1`)
+- **Original vs. Reconstructed Coverage:** 73 / 85 units (**85.9%**) match surviving Renegade / Telegard-lineage source; the remaining 12 / 85 units (**14.1%**) were reconstructed directly from the 05-11-96 binary (see [`docs/LINEAGE_MAP.md`](docs/LINEAGE_MAP.md) for the full unit-by-unit breakdown).
+
 ## Preservation & Rights Disclaimer
 
 I claim **no ownership, copyright, or rights of any kind** over this software or this reconstructed source code. All rights remain with the original author(s) and rights holder(s).
